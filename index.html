@@ -1,230 +1,467 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
+<!DOCTYPE html><html lang="en" class="dark"><head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>VaxShield · Cold-chain triage</title>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800;900&display=swap" rel="stylesheet">
+<title>VaxShield · Dark Cold-Chain Triage &amp; Location Monitor</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <script src="https://cdn.tailwindcss.com/3.4.17"></script>
 <script src="https://cdn.jsdelivr.net/npm/lucide@0.383.0/dist/umd/lucide.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-html{scroll-behavior:smooth;scroll-padding-top:90px}
-body{color:#334155;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background-color:#f8fafc;background-image:linear-gradient(rgba(248,250,252,.88),rgba(248,250,252,.91)),url("https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?auto=format&fit=crop&w=2000&q=85"),radial-gradient(circle at 10% -10%,#ccfbf1,transparent 40%),radial-gradient(circle at 95% 0%,#e0f2fe,transparent 35%);background-size:cover;background-position:center;background-attachment:fixed}
-.card{background:#fff;border:1px solid #e2e8f0;border-radius:1.25rem;padding:1.25rem;box-shadow:0 1px 2px rgba(15,23,42,.04),0 16px 40px -22px rgba(15,118,110,.3)}
-.glass{background:rgba(255,255,255,.7);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.85)}
-.grad-text{background:linear-gradient(120deg,#0d9488,#0284c7);-webkit-background-clip:text;background-clip:text;color:transparent}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:.4rem;padding:.55rem 1rem;border-radius:.8rem;font-weight:700;font-size:.875rem;transition:transform .15s,box-shadow .2s,filter .2s;cursor:pointer;white-space:nowrap}
-.btn:hover{transform:translateY(-2px);filter:brightness(1.05)}
+:root{box-sizing:border-box;color-scheme:dark;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-behavior:smooth;scroll-padding-top:116px}
+body{
+  color:#cbd5e1;
+  font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  background-color:#030b11;
+  background-image:
+    linear-gradient(180deg,rgba(3,11,17,.82) 0%,rgba(5,18,27,.86) 50%,rgba(3,10,16,.93) 100%),
+    url('../../brain/b3b94a0a-5cca-4225-a214-06a4bbf9b4c7/bg_telemetry_1796548866926.jpg');
+  background-size:cover;
+  background-position:center top;
+  background-attachment:fixed;
+  min-height:100vh;
+}
+
+/* Section atmospheric dark backgrounds */
+.sec-hero{
+  position:relative;
+  border-radius:2rem;
+  overflow:hidden;
+  background-color:#06141e;
+  background-image:
+    linear-gradient(110deg,rgba(3,12,20,.93) 0%,rgba(6,24,35,.84) 55%,rgba(8,36,48,.74) 100%),
+    url('../../brain/b3b94a0a-5cca-4225-a214-06a4bbf9b4c7/bg_hero_v2_1796548892743.jpg');
+  background-size:cover;
+  background-position:center;
+  border:1px solid rgba(45,212,191,.24);
+  box-shadow:0 30px 80px -24px rgba(0,0,0,.8),inset 0 1px 0 rgba(255,255,255,.08);
+}
+.sec-clinic{
+  position:relative;
+  background-color:#05111a;
+  background-image:
+    linear-gradient(180deg,rgba(4,14,22,.90) 0%,rgba(6,24,36,.84) 50%,rgba(4,14,22,.92) 100%),
+    url('../../brain/b3b94a0a-5cca-4225-a214-06a4bbf9b4c7/bg_clinic_1796548877904.jpg');
+  background-size:cover;
+  background-position:center;
+  border-top:1px solid rgba(45,212,191,.16);
+  border-bottom:1px solid rgba(45,212,191,.16);
+}
+.sec-telemetry{
+  position:relative;
+  color:#e2e8f0;
+  background-color:#04121b;
+  background-image:
+    linear-gradient(135deg,rgba(3,15,23,.76) 0%,rgba(8,30,42,.68) 55%,rgba(3,13,20,.86) 100%),
+    url('../../brain/b3b94a0a-5cca-4225-a214-06a4bbf9b4c7/bg_telemetry_1796548866926.jpg');
+  background-size:cover;
+  background-position:center;
+  border-top:1px solid rgba(45,212,191,.18);
+  border-bottom:1px solid rgba(45,212,191,.18);
+  overflow:hidden;
+}
+.sec-temploc{
+  position:relative;
+  background:radial-gradient(circle at 12% 15%,rgba(20,184,166,.16),transparent 45%),radial-gradient(circle at 88% 85%,rgba(14,165,233,.15),transparent 45%),rgba(5,16,25,.82);
+  border-top:1px solid rgba(56,189,248,.18);
+  border-bottom:1px solid rgba(45,212,191,.18);
+}
+
+.card, .card-dark{
+  background:rgba(9,23,34,.82);
+  backdrop-filter:blur(18px);
+  -webkit-backdrop-filter:blur(18px);
+  border:1px solid rgba(45,212,191,.20);
+  border-radius:1.25rem;
+  padding:1.35rem;
+  color:#e2e8f0;
+  box-shadow:0 20px 50px -22px rgba(0,0,0,.72),inset 0 1px 0 rgba(255,255,255,.06);
+  transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s,border-color .3s,opacity .8s cubic-bezier(.2,.8,.2,1);
+}
+.card:hover, .card-dark:hover{
+  transform:translateY(-4px);
+  border-color:rgba(45,212,191,.42);
+  box-shadow:0 26px 60px -20px rgba(20,184,166,.26),inset 0 1px 0 rgba(255,255,255,.1);
+}
+
+.glass{background:rgba(10,26,38,.78);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid rgba(45,212,191,.26);color:#f1f5f9}
+.grad-text{background:linear-gradient(120deg,#2dd4bf,#38bdf8,#5eead4);background-size:200% auto;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 6s linear infinite}
+@keyframes shine{to{background-position:200% center}}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.45rem;padding:.58rem 1.05rem;border-radius:.85rem;font-weight:700;font-size:.875rem;transition:transform .15s,box-shadow .2s,filter .2s,background-color .2s;cursor:pointer;white-space:nowrap}
+.btn:hover{transform:translateY(-2px);filter:brightness(1.08)}
 .btn:active{transform:scale(.95)}
-.btn-lg{padding:.8rem 1.4rem;font-size:1rem}
-.p{background:linear-gradient(135deg,#0d9488,#0284c7);color:#fff;box-shadow:0 8px 20px -10px rgba(2,132,199,.7)}
-.g{background:#f1f5f9;color:#334155}
-.chip{border:2px solid #e2e8f0;background:#fff;border-radius:.9rem;padding:.55rem .75rem;transition:all .2s;cursor:pointer;font-size:.85rem;font-weight:700;color:#334155}
-.chip:hover{border-color:#5eead4;transform:translateY(-2px)}
-.chip.on{border-color:#0d9488;background:#f0fdfa;box-shadow:0 0 0 4px rgba(20,184,166,.15)}
-.field{border:1px solid #e2e8f0;border-radius:.8rem;padding:.6rem .75rem;background:#fff;font-size:.875rem;outline:none;width:100%}
-.field:focus{box-shadow:0 0 0 3px rgba(94,234,212,.6);border-color:#14b8a6}
-.dot{width:8px;height:8px;border-radius:9999px;background:#14b8a6;animation:ping 1.8s infinite}
-@keyframes ping{0%{box-shadow:0 0 0 0 rgba(20,184,166,.6)}70%,100%{box-shadow:0 0 0 10px rgba(20,184,166,0)}}
-.rv{opacity:0;transform:translateY(26px);transition:opacity .8s cubic-bezier(.2,.8,.2,1),transform .8s cubic-bezier(.2,.8,.2,1)}
+.btn-lg{padding:.85rem 1.45rem;font-size:1rem}
+.p{background:linear-gradient(135deg,#0d9488,#0284c7);color:#fff;box-shadow:0 10px 24px -10px rgba(20,184,166,.7)}
+.p:hover{box-shadow:0 16px 36px -10px rgba(56,189,248,.65)}
+.g,.g-dark{background:rgba(30,41,59,.78);color:#e2e8f0;border:1px solid rgba(148,163,184,.22)}
+.g:hover,.g-dark:hover{background:rgba(51,65,85,.85);border-color:rgba(45,212,191,.4)}
+
+.chip{border:2px solid rgba(148,163,184,.24);background:rgba(15,31,45,.85);border-radius:.9rem;padding:.6rem .8rem;transition:all .2s;cursor:pointer;font-size:.85rem;font-weight:700;color:#e2e8f0}
+.chip:hover{border-color:#2dd4bf;transform:translateY(-2px)}
+.chip.on{border-color:#2dd4bf;background:rgba(13,148,136,.24);color:#fff;box-shadow:0 0 0 4px rgba(45,212,191,.18)}
+
+.field,.field-dark{border:1px solid rgba(45,212,191,.28);border-radius:.85rem;padding:.62rem .8rem;background:rgba(15,23,42,.88);font-size:.875rem;outline:none;width:100%;color:#f8fafc}
+.field::placeholder,.field-dark::placeholder{color:#64748b}
+.field:focus,.field-dark:focus{box-shadow:0 0 0 3px rgba(45,212,191,.32);border-color:#2dd4bf}
+
+.dot{width:8px;height:8px;border-radius:9999px;background:#2dd4bf;animation:ping 1.8s infinite;display:inline-block}
+.dot-red{background:#ef4444;animation:pingRed 1.3s infinite}
+@keyframes ping{0%{box-shadow:0 0 0 0 rgba(45,212,191,.65)}70%,100%{box-shadow:0 0 0 10px rgba(45,212,191,0)}}
+@keyframes pingRed{0%{box-shadow:0 0 0 0 rgba(239,68,68,.75)}70%,100%{box-shadow:0 0 0 12px rgba(239,68,68,0)}}
+
+.rv{opacity:0;transform:translateY(24px);transition:opacity .75s cubic-bezier(.2,.8,.2,1),transform .75s cubic-bezier(.2,.8,.2,1)}
 .rv.in{opacity:1;transform:none}
 @keyframes up{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
-.enter{animation:up .5s cubic-bezier(.2,.8,.2,1) both}
-.vf{background:radial-gradient(circle at 50% 40%,#1e293b,#020617)}
-.corner{position:absolute;width:28px;height:28px;border:3px solid #2dd4bf}
+.enter{animation:up .45s cubic-bezier(.2,.8,.2,1) both}
+
+.vf{background:radial-gradient(circle at 50% 40%,#0f172a,#020617);border:1px solid rgba(45,212,191,.2)}
+.corner{position:absolute;width:28px;height:28px;border:3px solid #2dd4bf;z-index:10;pointer-events:none}
 .tl{top:14px;left:14px;border-right:0;border-bottom:0;border-radius:8px 0 0 0}
 .tr{top:14px;right:14px;border-left:0;border-bottom:0;border-radius:0 8px 0 0}
 .bl{bottom:14px;left:14px;border-right:0;border-top:0;border-radius:0 0 0 8px}
 .br{bottom:14px;right:14px;border-left:0;border-top:0;border-radius:0 0 8px 0}
 @keyframes scan{0%{top:-4%}100%{top:104%}}
-.laser{position:absolute;left:0;right:0;height:3px;background:linear-gradient(90deg,transparent,#2dd4bf,transparent);box-shadow:0 0 16px #2dd4bf;animation:scan 1.1s ease-in-out infinite alternate}
+.laser{position:absolute;left:0;right:0;height:3px;background:linear-gradient(90deg,transparent,#2dd4bf,transparent);box-shadow:0 0 16px #2dd4bf;animation:scan 1.1s ease-in-out infinite alternate;z-index:12}
+
 @keyframes float{50%{transform:translateY(-8px)}}
 .float{animation:float 4s ease-in-out infinite}
-@keyframes pl{50%{transform:scale(1.07)}}
+@keyframes pl{50%{transform:scale(1.06)}}
 .pulse{animation:pl 2s ease-in-out infinite}
 .sed{transition:height 1.2s cubic-bezier(.2,.8,.2,1),background-color .6s}
-.ring{transition:stroke-dashoffset 1s linear}
+.ring{transition:stroke-dashoffset .7s linear}
 .needle{transition:left .9s cubic-bezier(.34,1.56,.64,1)}
 .inner{transition:background-color .7s ease}
-.bar{transition:width 1.2s cubic-bezier(.2,.8,.2,1);background:linear-gradient(90deg,#14b8a6,#0ea5e9)}
-.draw{stroke-dasharray:1;stroke-dashoffset:1;animation:draw 2.6s ease forwards}
+.bar{transition:width 1.2s cubic-bezier(.2,.8,.2,1);background:linear-gradient(90deg,#14b8a6,#38bdf8)}
+.draw{stroke-dasharray:1;stroke-dashoffset:1;animation:draw 2.4s ease forwards}
 @keyframes draw{to{stroke-dashoffset:0}}
+
 @keyframes tin{from{opacity:0;transform:translate(-50%,24px)}to{opacity:1;transform:translate(-50%,0)}}
 @keyframes tout{to{opacity:0}}
-.toast{position:fixed;bottom:22px;left:50%;padding:.7rem 1.1rem;border-radius:.9rem;color:#fff;font-weight:700;font-size:.9rem;box-shadow:0 14px 30px -10px rgba(0,0,0,.35);z-index:50;animation:tin .4s ease both,tout .4s ease 2.4s forwards}
+.toast{position:fixed;bottom:76px;left:50%;padding:.75rem 1.2rem;border-radius:.9rem;color:#fff;font-weight:700;font-size:.9rem;box-shadow:0 16px 36px -8px rgba(0,0,0,.6);border:1px solid rgba(255,255,255,.15);z-index:60;animation:tin .4s ease both,tout .4s ease 2.6s forwards}
+@media(min-width:768px){.toast{bottom:24px}}
 @keyframes fly{to{transform:translate(var(--x),280px) rotate(560deg);opacity:0}}
-.conf{position:fixed;top:40%;width:8px;height:12px;border-radius:2px;z-index:40;animation:fly 1.2s ease-out forwards}
-.blob{position:absolute;border-radius:9999px;filter:blur(70px);z-index:-1;opacity:.5;pointer-events:none}
-.b1{width:420px;height:420px;background:#5eead4;top:-120px;left:-120px;animation:drift 14s ease-in-out infinite alternate}
-.b2{width:380px;height:380px;background:#7dd3fc;bottom:-80px;right:-100px;animation:drift 18s ease-in-out infinite alternate-reverse}
-@keyframes drift{to{transform:translate(60px,40px) scale(1.15)}}
-body::before{content:'';position:fixed;inset:-20%;z-index:-2;pointer-events:none;background:radial-gradient(40% 30% at 20% 30%,rgba(45,212,191,.18),transparent 70%),radial-gradient(35% 30% at 80% 70%,rgba(56,189,248,.16),transparent 70%),radial-gradient(30% 25% at 60% 10%,rgba(250,204,21,.10),transparent 70%);animation:mesh 22s ease-in-out infinite alternate}
-@keyframes mesh{to{transform:translate(-3%,2%) rotate(3deg)}}
-.grad-text{background-size:200% auto;animation:shine 6s linear infinite}
-@keyframes shine{to{background-position:200% center}}
+.conf{position:fixed;top:40%;width:8px;height:12px;border-radius:2px;z-index:50;animation:fly 1.2s ease-out forwards}
+
+.blob{position:absolute;border-radius:9999px;filter:blur(80px);z-index:0;opacity:.32;pointer-events:none}
+.b1{width:380px;height:380px;background:#14b8a6;top:-110px;left:-110px;animation:drift 14s ease-in-out infinite alternate}
+.b2{width:340px;height:340px;background:#0ea5e9;bottom:-80px;right:-80px;animation:drift 18s ease-in-out infinite alternate-reverse}
+@keyframes drift{to{transform:translate(50px,35px) scale(1.12)}}
+
 .glow{position:relative;isolation:isolate}
-.glow::after{content:'';position:absolute;inset:-4px;border-radius:inherit;background:linear-gradient(120deg,#14b8a6,#38bdf8,#14b8a6);background-size:200%;z-index:-1;filter:blur(12px);opacity:.6;animation:shine 3s linear infinite}
-.card{transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s,opacity .8s cubic-bezier(.2,.8,.2,1)}
-.card:hover{transform:translateY(-4px);box-shadow:0 24px 50px -20px rgba(13,148,136,.45)}
-.p:hover{box-shadow:0 16px 36px -12px rgba(2,132,199,.85)}
-.ticker{overflow:hidden;background:linear-gradient(90deg,#0f766e,#0369a1,#0f766e);color:#ccfbf1;padding:.65rem 0;font-weight:800;font-size:.75rem;letter-spacing:.14em;text-transform:uppercase}
+.glow::after{content:'';position:absolute;inset:-4px;border-radius:inherit;background:linear-gradient(120deg,#14b8a6,#38bdf8,#14b8a6);background-size:200%;z-index:-1;filter:blur(14px);opacity:.65;animation:shine 3s linear infinite}
+
+.ticker{overflow:hidden;background:linear-gradient(90deg,#042f2e,#082f49,#042f2e);color:#5eead4;padding:.55rem 0;font-weight:800;font-size:.72rem;letter-spacing:.15em;text-transform:uppercase;border-bottom:1px solid rgba(45,212,191,.18)}
 .ticker-track{display:flex;gap:2.5rem;width:max-content;animation:tick 30s linear infinite;padding-left:2.5rem}
 .tk{white-space:nowrap}
 @keyframes tick{to{transform:translateX(-50%)}}
-::selection{background:#99f6e4;color:#042f2e}
-::-webkit-scrollbar{width:8px;height:8px}::-webkit-scrollbar-thumb{background:#99f6e4;border-radius:9px}
+
+::selection{background:#14b8a6;color:#022c22}
+::-webkit-scrollbar{width:8px;height:8px}::-webkit-scrollbar-track{background:#041018}::-webkit-scrollbar-thumb{background:#134e4a;border-radius:9px}
+
+@media print{
+  nav,.ticker,#livebar,#tool,#how,.mobile-dock,#floating-timer,#tourbar,#qrbox,button{display:none!important}
+  body{background:#fff!important;color:#000!important}
+  .sec-telemetry,.sec-clinic,.sec-hero,.sec-temploc{background:#fff!important;color:#000!important;box-shadow:none!important;border:none!important}
+  .card,.card-dark{background:#fff!important;color:#000!important;border:1px solid #cbd5e1!important;box-shadow:none!important}
+  h1,h2,h3,p,b,span{color:#000!important}
+}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}}
-
-/* Real-world visual layer */
-.photo-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}
-.photo-card{position:relative;min-height:230px;overflow:hidden;border-radius:1.35rem;background:#0f172a;box-shadow:0 18px 42px -24px rgba(15,23,42,.45);isolation:isolate}
-.photo-card img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .7s cubic-bezier(.2,.8,.2,1);z-index:-2}
-.photo-card:hover img{transform:scale(1.07)}
-.photo-card:after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(2,6,23,.03) 15%,rgba(2,6,23,.82) 100%);z-index:-1}
-.photo-caption{position:absolute;left:1.1rem;right:1.1rem;bottom:1rem;color:white}
-.photo-tag{display:inline-flex;align-items:center;border:1px solid rgba(255,255,255,.28);background:rgba(15,23,42,.35);backdrop-filter:blur(10px);border-radius:999px;padding:.3rem .65rem;font-size:.68rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#ccfbf1}
-.upload-preview{width:100%;max-height:230px;object-fit:contain;border-radius:1rem;background:#0f172a;border:1px solid #cbd5e1}
-@media(max-width:700px){.photo-grid{grid-template-columns:1fr}.photo-card{min-height:210px}}
-
-
-body.theme-night{background:#07111f;color:#dbeafe;background-image:linear-gradient(rgba(3,10,20,.88),rgba(3,10,20,.92)),url("https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?auto=format&fit=crop&w=2000&q=85"),radial-gradient(circle at 10% -10%,#123b45,transparent 40%),radial-gradient(circle at 95% 0%,#172554,transparent 35%);background-size:cover;background-position:center;background-attachment:fixed}
-body.theme-night .card{background:#101e30;border-color:#26364a;color:#dbeafe}
-body.theme-night .glass{background:rgba(15,30,48,.78);border-color:#26364a}
-body.theme-night nav,body.theme-night footer{background:rgba(8,17,31,.88)!important;border-color:#26364a!important}
-body.theme-night h1,body.theme-night h2,body.theme-night h3,body.theme-night .text-slate-900,body.theme-night .text-slate-800{color:#e2e8f0!important}
-body.theme-night .field{background:#0b1727;color:#e2e8f0;border-color:#334155}
-body.theme-night .g{background:#1e293b;color:#e2e8f0}
-.live-panel{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.75rem}
-.live-tile{background:rgba(255,255,255,.78);border:1px solid #dbeafe;border-radius:1rem;padding:1rem}
-body.theme-night .live-tile{background:#101e30;border-color:#26364a}
-@media(max-width:650px){.live-panel{grid-template-columns:1fr}}
 </style>
 </head>
-<body>
+<body class="pb-16 md:pb-0">
 
-<nav class="sticky top-0 z-40 bg-white/75 backdrop-blur border-b border-slate-200">
-  <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between">
-    <a href="#top" class="flex items-center gap-2 font-black text-teal-800 text-lg"><span class="p w-9 h-9 rounded-xl flex items-center justify-center"><i data-lucide="shield-check" class="w-5 h-5"></i></span>VaxShield</a>
-    <div class="hidden md:flex gap-7 text-sm font-bold text-slate-600">
-      <a href="#live" class="hover:text-teal-700">Live weather</a><a href="#tool" class="hover:text-teal-700">Triage tools</a><a href="#dash" class="hover:text-teal-700">Dashboard</a><a href='#fridge' class='hover:text-teal-700'>Fridge log</a><a href='#insulin' class='hover:text-teal-700'>My insulin</a><a href='#how' class='hover:text-teal-700'>How it works</a>
+<!-- Sticky Dark Glass Header -->
+<nav class="sticky top-0 z-40 bg-slate-950/85 backdrop-blur-xl border-b border-teal-500/20">
+  <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between gap-2">
+    <a href="#top" class="flex items-center gap-2.5 font-black text-white text-xl shrink-0">
+      <span class="p w-9 h-9 rounded-xl flex items-center justify-center shadow-md"><i data-lucide="shield-check" class="w-5 h-5"></i></span>
+      <span>VaxShield</span>
+      <span class="hidden sm:inline-flex items-center gap-1 text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full bg-teal-500/15 text-teal-300 border border-teal-400/30">Live</span>
+    </a>
+    <div class="hidden lg:flex gap-5 text-sm font-bold text-slate-300">
+      <a href="#temploc" class="hover:text-teal-300 transition-colors">Temp &amp; Location</a>
+      <a href="#tool" class="hover:text-teal-300 transition-colors">Triage tools</a>
+      <a href="#fridge" class="hover:text-teal-300 transition-colors">Live cold-chain</a>
+      <a href="#dash" class="hover:text-teal-300 transition-colors">Dashboard</a>
+      <a href="#insulin" class="hover:text-teal-300 transition-colors">My insulin</a>
     </div>
-    <div class="flex items-center gap-2"><button class="btn g !py-1.5 !px-3 !text-xs" onclick="toggleTheme()" aria-label="Toggle theme">Theme</button><button id="lang" onclick="cycleLang()" class="btn g !py-1.5 !px-3 !text-xs">English</button><button class="btn p" onclick="demo()"><i data-lucide="play" class="w-4 h-4"></i>Demo</button></div>
+    <div class="flex items-center gap-1.5 sm:gap-2">
+      <button id="cloudbtn" onclick="openCloud()" title="Supabase cloud backend &amp; sync" class="btn g !py-1.5 !px-2.5 !text-xs"><i data-lucide="database" class="w-4 h-4 text-sky-400"></i><span class="hidden sm:inline">Supabase</span></button>
+      <button id="soundbtn" onclick="toggleSound()" title="Toggle sound alerts" class="btn g !py-1.5 !px-2.5 !text-xs"><i data-lucide="volume-2" class="w-4 h-4 text-teal-400"></i><span class="hidden sm:inline">Alerts</span></button>
+      <button id="notifbtn" onclick="askNotif()" title="Enable browser notifications" class="btn g !py-1.5 !px-2.5 !text-xs"><i data-lucide="bell" class="w-4 h-4"></i></button>
+      <button id="lang" onclick="cycleLang()" class="btn g !py-1.5 !px-3 !text-xs">English</button>
+      <button class="btn p !py-1.5 !px-3" onclick="demo()"><i data-lucide="play" class="w-4 h-4"></i><span>Demo</span></button>
+    </div>
+  </div>
+  <!-- Real-time Operational Status Strip -->
+  <div id="livebar" class="border-t border-white/10 bg-black/50 text-slate-200 text-[11px] font-semibold">
+    <div class="max-w-6xl mx-auto px-4 py-1.5 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex flex-wrap items-center gap-2.5 sm:gap-3">
+        <span class="flex items-center gap-1.5 font-mono text-teal-300"><i data-lucide="clock" class="w-3.5 h-3.5"></i><span id="liveclock">--:--:--</span></span>
+        <span id="netpill" class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>Online · Local sync ready</span>
+        <button id="cloudpill" onclick="openCloud()" class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700 hover:border-teal-400/40 transition-colors cursor-pointer"><span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span><span>Cloud: Local only</span></button>
+        <span id="locpill" class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-300 border border-sky-500/30"><i data-lucide="map-pin" class="w-3 h-3"></i><span>Loc: PHC Main Cold Store</span></span>
+        <span id="fridgepill" class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700">Fridge: no reading</span>
+      </div>
+      <div class="flex items-center gap-3">
+        <span id="exppill" class="hidden sm:inline-flex items-center gap-1 text-amber-300"></span>
+        <button onclick="shareHandover()" class="inline-flex items-center gap-1 text-teal-300 hover:text-white transition-colors"><i data-lucide="share-2" class="w-3.5 h-3.5"></i><span>Share shift report</span></button>
+      </div>
+    </div>
   </div>
 </nav>
 
-<div class='ticker'><div class='ticker-track'><span class='tk'>Shake test</span><span class='tk'>VVM scan</span><span class='tk'>Cold-chain log</span><span class='tk'>Batch QR</span><span class='tk'>हिन्दी · मराठी</span><span class='tk'>Works on any phone</span><span class='tk'>Shake test</span><span class='tk'>VVM scan</span><span class='tk'>Cold-chain log</span><span class='tk'>Batch QR</span><span class='tk'>हिन्दी · मराठी</span><span class='tk'>Works on any phone</span></div></div>
+<div class="ticker"><div class="ticker-track">
+  <span class="tk">Dark field UI</span><span class="tk">Live GPS &amp; ambient weather</span><span class="tk">Real-time VVM camera sampler</span><span class="tk">30-min shake timer &amp; alarms</span><span class="tk">Live fridge excursion monitor</span><span class="tk">Batch QR &amp; CSV export</span><span class="tk">हिन्दी · मराठी</span>
+  <span class="tk">Dark field UI</span><span class="tk">Live GPS &amp; ambient weather</span><span class="tk">Real-time VVM camera sampler</span><span class="tk">30-min shake timer &amp; alarms</span><span class="tk">Live fridge excursion monitor</span><span class="tk">Batch QR &amp; CSV export</span><span class="tk">हिन्दी · मराठी</span>
+</div></div>
+
 <main>
-<section id="top" class="relative max-w-6xl mx-auto px-4 pt-12 pb-16 grid lg:grid-cols-2 gap-12 items-center">
-  <div class="blob b1"></div><div class="blob b2"></div>
-  <div class="rv">
-    <span class="inline-flex items-center gap-2 text-xs font-bold text-teal-800 bg-teal-100 px-3 py-1.5 rounded-full"><span class="dot"></span>Zero hardware · Built for ASHA &amp; PHC teams</span>
-    <h1 class="text-5xl sm:text-6xl font-black tracking-tight text-slate-900 mt-5 leading-[1.05]">Is this vaccine <span class="grad-text">still safe?</span></h1>
-    <p class="mt-5 text-lg text-slate-600 max-w-xl">VaxShield checks heat and freeze damage in vaccines and insulin in seconds. No IoT sensors and no new hardware: just a phone and the vial in front of you.</p>
-    <div class="mt-8 flex flex-wrap gap-3">
-      <a href="#tool" class="btn p btn-lg glow">Start a triage</a>
-      <button class="btn g btn-lg" onclick="demo()"><i data-lucide="zap" class="w-4 h-4"></i>Emergency demo</button>
-      <button class='btn g btn-lg' onclick='tour()'><i data-lucide='play-circle' class='w-4 h-4'></i>Guided tour</button>
-    </div>
-    <div class="mt-10 grid grid-cols-3 gap-4 max-w-md">
-      <div><b data-to="0" class="text-3xl font-black text-slate-900">0</b><p class="text-xs text-slate-500">sensors needed</p></div>
-      <div><b data-to="4" class="text-3xl font-black text-slate-900">0</b><p class="text-xs text-slate-500">VVM stages read</p></div>
-      <div><b data-to="3" class="text-3xl font-black text-slate-900">0</b><p class="text-xs text-slate-500">checks in one app</p></div>
-    </div>
-  </div>
-  <div class="rv relative">
-  <div class='mx-auto mb-6 w-full max-w-md' aria-hidden='true'>
-    <svg viewBox='0 0 480 230' class='w-full h-auto'>
-      <defs>
-        <linearGradient id='gl' x1='0' x2='1' y1='0' y2='1'><stop offset='0' stop-color='#ffffff'/><stop offset='1' stop-color='#cffafe'/></linearGradient>
-        <linearGradient id='lq' x1='0' x2='0' y1='0' y2='1'><stop offset='0' stop-color='#5eead4'/><stop offset='1' stop-color='#0284c7'/></linearGradient>
-      </defs>
-      <ellipse cx='240' cy='224' rx='200' ry='9' fill='#0f172a' opacity='.08'/>
-      <rect x='40' y='20' width='170' height='200' rx='22' fill='url(#gl)' stroke='#99f6e4' stroke-width='3'/>
-      <line x1='40' y1='95' x2='210' y2='95' stroke='#99f6e4' stroke-width='3'/>
-      <rect x='196' y='48' width='8' height='30' rx='4' fill='#14b8a6'/>
-      <rect x='196' y='118' width='8' height='60' rx='4' fill='#14b8a6'/>
-      <rect x='62' y='40' width='64' height='30' rx='8' fill='#0f172a'/>
-      <text x='94' y='61' text-anchor='middle' font-size='16' font-weight='800' fill='#5eead4'>4.8°</text>
-      <g stroke='#0284c7' stroke-width='3' stroke-linecap='round' transform='translate(125,155)' opacity='.8'>
-        <line x1='0' y1='-20' x2='0' y2='20'/><line x1='-17' y1='0' x2='17' y2='0'/><line x1='-12' y1='-12' x2='12' y2='12'/><line x1='-12' y1='12' x2='12' y2='-12'/>
-      </g>
-      <rect x='312' y='60' width='36' height='122' rx='14' fill='#ffffff' stroke='#94a3b8' stroke-width='2.5'/>
-      <rect x='316' y='112' width='28' height='66' rx='10' fill='url(#lq)'/>
-      <rect x='312' y='130' width='36' height='24' fill='#fef3c7'/>
-      <rect x='322' y='52' width='16' height='10' fill='#cbd5e1'/>
-      <rect x='316' y='36' width='28' height='20' rx='4' fill='#0d9488'/>
-      <circle cx='392' cy='186' r='24' fill='#22c55e'/>
-      <path d='M380 186 l9 9 l16 -18' stroke='#ffffff' stroke-width='5' fill='none' stroke-linecap='round' stroke-linejoin='round'/>
-      <circle cx='440' cy='60' r='5' fill='#5eead4'/><circle cx='462' cy='96' r='3' fill='#38bdf8'/><circle cx='26' cy='64' r='4' fill='#38bdf8'/>
-    </svg>
-  </div>
-    <div class="glass rounded-3xl p-6 shadow-2xl float">
-      <div class="flex justify-between items-center text-xs font-bold text-slate-500"><span class="flex items-center gap-2"><i data-lucide="activity" class="w-4 h-4 text-teal-600"></i>DEMO · PHC clinic fridge</span><span class="text-green-700">2–8 °C</span></div>
-      <svg viewBox="0 0 400 180" class="w-full mt-5">
-        <defs><linearGradient id="lg" x1="0" x2="1"><stop offset="0" stop-color="#14b8a6"/><stop offset="1" stop-color="#0ea5e9"/></linearGradient></defs>
-        <rect x="0" y="60" width="400" height="60" rx="8" fill="#dcfce7"/>
-        <path pathLength="1" d="M0 90 C40 40,80 140,120 90 S200 40,240 90 S320 140,360 90 S400 60,400 90" fill="none" stroke="url(#lg)" stroke-width="4" stroke-linecap="round" class="draw"/>
-      </svg>
-      <div class="grid grid-cols-3 gap-2 mt-4 text-center">
-        <div class="bg-white/70 rounded-xl p-3"><p class="text-lg font-black text-slate-900">5.1 °C</p><p class="text-[11px] text-slate-500">Current</p></div>
-        <div class="bg-white/70 rounded-xl p-3"><p class="text-lg font-black text-slate-900">0</p><p class="text-[11px] text-slate-500">Excursions</p></div>
-        <div class="bg-white/70 rounded-xl p-3"><p class="text-lg font-black text-green-700">OK</p><p class="text-[11px] text-slate-500">Status</p></div>
+<!-- Hero Section with Dark Atmospheric Background & Big Display Heading -->
+<section id="top" class="max-w-6xl mx-auto px-4 pt-8 pb-12">
+  <div class="sec-hero p-6 sm:p-10 lg:p-14 grid lg:grid-cols-2 gap-10 items-center">
+    <div class="blob b1"></div><div class="blob b2"></div>
+    <div class="rv relative z-10">
+      <span class="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-teal-300 bg-teal-500/15 border border-teal-400/30 px-3.5 py-1.5 rounded-full shadow-sm"><span class="dot"></span>Zero hardware · Built for ASHA &amp; PHC teams</span>
+      <h1 class="text-5xl sm:text-7xl lg:text-[5.1rem] font-black tracking-tight text-white mt-5 leading-[0.98]">Is this vaccine <span class="grad-text">still safe?</span></h1>
+      <p class="mt-6 text-base sm:text-xl text-slate-300 max-w-xl leading-relaxed">VaxShield checks heat and freeze damage in vaccines and insulin in seconds—with live camera VVM sampling, GPS temperature-zone tracking, and real-time excursion alerts.</p>
+      <div class="mt-8 flex flex-wrap gap-3">
+        <a href="#tool" class="btn p btn-lg glow"><i data-lucide="scan-eye" class="w-5 h-5"></i>Start live triage</a>
+        <a href="#temploc" class="btn g btn-lg"><i data-lucide="map-pin" class="w-5 h-5 text-sky-400"></i>Temp &amp; Location</a>
+        <button class="btn g btn-lg" onclick="demo()"><i data-lucide="zap" class="w-4 h-4 text-amber-400"></i>Emergency demo</button>
+      </div>
+      <div class="mt-10 grid grid-cols-3 gap-4 max-w-md bg-slate-950/65 backdrop-blur-md rounded-2xl p-4 border border-teal-400/20">
+        <div><b data-to="0" class="text-3xl sm:text-4xl font-black text-white">0</b><p class="text-xs text-slate-400 font-medium">sensors needed</p></div>
+        <div><b data-to="4" class="text-3xl sm:text-4xl font-black text-teal-300">0</b><p class="text-xs text-slate-400 font-medium">VVM stages read</p></div>
+        <div><b data-to="3" class="text-3xl sm:text-4xl font-black text-sky-300">0</b><p class="text-xs text-slate-400 font-medium">checks in one app</p></div>
       </div>
     </div>
-    <div class="glass absolute -left-4 -bottom-5 rounded-2xl px-4 py-3 shadow-xl flex items-center gap-2 text-sm font-bold text-slate-800"><i data-lucide="badge-check" class="w-5 h-5 text-green-600"></i>Shake test passed</div>
-  </div>
-</section>
 
-<section id="live" class="max-w-6xl mx-auto px-4 pb-10">
-  <div class="card rv">
-    <div class="flex flex-wrap items-center justify-between gap-3 mb-4"><div><p class="text-xs font-black tracking-widest text-teal-700">LIVE LOCAL CONTEXT</p><h2 class="text-2xl font-black text-slate-900">Local time, weather & location</h2></div><button class="btn p" onclick="refreshLive()">Refresh live data</button></div>
-    <div class="live-panel">
-      <div class="live-tile"><p class="text-xs text-slate-500 font-bold">LOCAL TIME</p><p id="live-time" class="text-2xl font-black">Loading…</p><p id="live-date" class="text-sm text-slate-500"></p></div>
-      <div class="live-tile"><p class="text-xs text-slate-500 font-bold">OUTDOOR TEMPERATURE</p><p id="live-temp" class="text-2xl font-black">Waiting for location</p><p id="live-weather" class="text-sm text-slate-500">Weather requires location permission</p></div>
-      <div class="live-tile"><p class="text-xs text-slate-500 font-bold">LOCATION</p><p id="live-location" class="text-lg font-black">Not shared</p><button class="text-sm font-bold text-teal-700 underline mt-1" onclick="locateWeather()">Use my location</button></div>
+    <div class="rv relative z-10">
+      <div class="rounded-3xl overflow-hidden shadow-2xl border border-teal-400/30 mb-5 aspect-[16/9] relative bg-slate-900 group">
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrAjGB4uqM8GE-G_krCRwATnIEbM1xHI957FPgCiXxEsU-Zk8zRy9mOy9pw1IIIBTOTRXt5H6MDnRqIVaUponfUcU0tfEkdcw30nAgdERq3SQWHeg84hGTDtp-0OR-6-a0KJQmnyIBlJtxsbySyj3jIzNUa8gdwYk548kAeq4i2Yi6HPPJ3Q1_qDwMSDfdT26aT5DOiLiwg1ogAGC4GaxT1j43y52Z7cku39THGtLqdTxDcEY9BnX60tJQ" alt="Community health worker inspecting a vaccine vial beside a cold-chain carrier" class="w-full h-full object-cover opacity-90 transition-transform duration-700 group-hover:scale-105">
+        <div class="absolute top-3 right-3 flex items-center gap-1.5 bg-slate-950/85 backdrop-blur-md text-teal-300 text-[11px] font-bold px-3 py-1.5 rounded-full border border-teal-400/30">
+          <span class="dot"></span><span>LIVE COLD-CHAIN</span>
+        </div>
+        <div class="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-slate-950/90 to-transparent flex items-end p-4">
+          <span class="text-xs font-bold text-slate-100 flex items-center gap-1.5"><i data-lucide="shield-check" class="w-4 h-4 text-teal-400"></i>Field-ready cold-chain check · 2–8 °C</span>
+        </div>
+      </div>
+
+      <div class="glass rounded-3xl p-5 shadow-2xl float">
+        <div class="flex justify-between items-center text-xs font-bold text-slate-400">
+          <span class="flex items-center gap-2"><i data-lucide="activity" class="w-4 h-4 text-teal-400"></i><span id="herotitle">PHC clinic fridge</span></span>
+          <span id="herorange" class="text-emerald-400 font-extrabold">2–8 °C</span>
+        </div>
+        <svg viewBox="0 0 400 120" class="w-full mt-3">
+          <defs><linearGradient id="lg" x1="0" x2="1"><stop offset="0" stop-color="#2dd4bf"></stop><stop offset="1" stop-color="#38bdf8"></stop></linearGradient></defs>
+          <rect x="0" y="34" width="400" height="52" rx="8" fill="rgba(45,212,191,.14)"></rect>
+          <path pathLength="1" d="M0 60 C40 22,80 98,120 60 S200 22,240 60 S320 98,360 60 S400 42,400 60" fill="none" stroke="url(#lg)" stroke-width="4" stroke-linecap="round" class="draw"></path>
+        </svg>
+        <div class="grid grid-cols-3 gap-2 mt-3 text-center">
+          <div class="bg-slate-950/65 rounded-xl p-2.5 border border-white/10"><p id="herotemp" class="text-lg font-black text-white">5.1 °C</p><p class="text-[11px] text-slate-400">Latest</p></div>
+          <div class="bg-slate-950/65 rounded-xl p-2.5 border border-white/10"><p id="heroexc" class="text-lg font-black text-white">0</p><p class="text-[11px] text-slate-400">Excursions</p></div>
+          <div class="bg-slate-950/65 rounded-xl p-2.5 border border-white/10"><p id="herost" class="text-lg font-black text-emerald-400">OK</p><p class="text-[11px] text-slate-400">Status</p></div>
+        </div>
+      </div>
+      <div class="glass absolute -left-2 sm:-left-4 -bottom-4 rounded-2xl px-4 py-2.5 shadow-xl flex items-center gap-2 text-xs sm:text-sm font-bold text-white"><i data-lucide="badge-check" class="w-5 h-5 text-emerald-400"></i>Real-time field triage ready</div>
     </div>
-    <p class="text-xs text-slate-500 mt-3">Weather is fetched from Open-Meteo after you allow browser location. Your location is used for this request only; it is not saved by this page. Outdoor weather is not a vaccine-fridge reading.</p>
   </div>
-</section>
-<section id="field-visuals" class="max-w-6xl mx-auto px-4 pb-10">
-  <div class="rv flex flex-wrap items-end justify-between gap-3 mb-5">
-    <div><p class="text-xs font-black tracking-widest text-teal-700">THE COLD-CHAIN, VISUALLY</p><h2 class="text-2xl sm:text-3xl font-black text-slate-900">Built around real field conditions</h2></div>
-    <p class="text-sm text-slate-500 max-w-md">A quick visual guide to vaccine handling, monitored storage and frontline health work.</p>
-  </div>
-  <div class="photo-grid rv">
-    <article class="photo-card"><img src="https://images.unsplash.com/photo-1584982751601-97dcc096659c?auto=format&fit=crop&w=1000&q=85" alt="Medical vaccine vial and clinical supplies" loading="lazy"><div class="photo-caption"><span class="photo-tag">01 · Vial checks</span><h3 class="text-xl font-black mt-2">Inspect before use</h3><p class="text-sm text-white/85 mt-1">VVM and batch checks belong together.</p></div></article>
-    <article class="photo-card"><img src="https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?auto=format&fit=crop&w=1000&q=85" alt="Healthcare professional working in a clinical setting" loading="lazy"><div class="photo-caption"><span class="photo-tag">02 · Frontline care</span><h3 class="text-xl font-black mt-2">Support field teams</h3><p class="text-sm text-white/85 mt-1">Simple workflows for busy clinics and PHCs.</p></div></article>
-    <article class="photo-card"><img src="https://images.unsplash.com/photo-1583911860205-72f8ac8ddcbe?auto=format&fit=crop&w=1000&q=85" alt="Medical cold-chain storage and supplies" loading="lazy"><div class="photo-caption"><span class="photo-tag">03 · Safe storage</span><h3 class="text-xl font-black mt-2">Keep the cold chain visible</h3><p class="text-sm text-white/85 mt-1">Record readings and flag temperature excursions.</p></div></article>
-  </div>
-  <p class="text-[11px] text-slate-400 mt-3">Illustrative photography. Images do not represent a live inspection or a validated vaccine-quality assessment.</p>
 </section>
 
-<section id="tool" class="max-w-6xl mx-auto px-4 py-12">
-  <div class="rv flex flex-wrap items-end justify-between gap-4 mb-6">
-    <div><p class="text-xs font-black tracking-widest text-teal-700">TRIAGE TOOLS</p><h2 class="text-3xl font-black text-slate-900">Check a vial in three ways</h2></div>
-    <nav id="tabs" class="flex flex-wrap gap-1 bg-white p-1.5 rounded-2xl shadow-sm border border-slate-200"></nav>
+<!-- SPECIAL SECTION: Real-Time Temperature & Location Command -->
+<section id="temploc" class="sec-temploc py-16">
+  <div class="max-w-6xl mx-auto px-4 space-y-8">
+    <div class="rv flex flex-wrap items-end justify-between gap-4">
+      <div>
+        <span class="inline-flex items-center gap-2 text-xs sm:text-sm font-black tracking-[0.2em] uppercase text-sky-300 bg-sky-500/15 border border-sky-400/30 px-3.5 py-1.5 rounded-full mb-3"><span class="dot"></span>LIVE TEMPERATURE &amp; LOCATION HUB</span>
+        <h2 class="text-4xl sm:text-5xl lg:text-6xl font-black tracking-tight text-white leading-[1.05]">Temperature &amp; <span class="grad-text">location command</span></h2>
+        <p class="mt-3 text-base text-slate-300 max-w-2xl">Pin your clinic or outreach route via GPS, pull live outside weather temperature, compute thermal load against your fridge probe, and stamp every cold-chain checkpoint.</p>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <button onclick="detectGPS()" class="btn p"><i data-lucide="locate-fixed" class="w-4 h-4"></i>Detect GPS</button>
+        <button id="watchbtn" onclick="toggleWatchGPS()" class="btn g"><i data-lucide="navigation" class="w-4 h-4 text-sky-400"></i>Live GPS track</button>
+        <button onclick="fetchAmbientWeather()" class="btn g"><i data-lucide="cloud-sun" class="w-4 h-4 text-amber-400"></i>Refresh weather</button>
+      </div>
+    </div>
+
+    <div class="grid lg:grid-cols-12 gap-6">
+      <!-- Location & Zone Controls -->
+      <div class="card lg:col-span-5 rv space-y-4">
+        <div class="flex items-center justify-between">
+          <h3 class="text-xl sm:text-2xl font-extrabold text-white flex items-center gap-2"><i data-lucide="map-pin" class="w-5 h-5 text-sky-400"></i>Active cold-chain location</h3>
+          <a id="maplink" href="https://maps.google.com/?q=18.5204,73.8567" target="_blank" rel="noopener" class="text-xs font-bold text-teal-300 hover:text-white underline underline-offset-2">Open map ↗</a>
+        </div>
+
+        <div>
+          <p class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Quick facility / outreach zone</p>
+          <div id="locpresets" class="grid grid-cols-2 gap-2"></div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <label class="block text-xs font-bold text-slate-400">Facility / Route label
+            <input id="locname" class="field mt-1" placeholder="PHC / Sub-center" oninput="updateCustomLoc()">
+          </label>
+          <label class="block text-xs font-bold text-slate-400">Coordinates (Lat, Lng)
+            <input id="loccoords" class="field mt-1 font-mono text-xs" readonly>
+          </label>
+        </div>
+
+        <div class="rounded-2xl bg-slate-950/75 border border-sky-400/20 p-4 flex items-center justify-between gap-3">
+          <div>
+            <p class="text-xs text-slate-400 font-semibold">GPS precision &amp; source</p>
+            <p id="locmeta" class="text-sm font-bold text-white mt-0.5">Preset facility · ready for GPS lock</p>
+          </div>
+          <span id="gpsbadge" class="px-2.5 py-1 rounded-full text-xs font-bold bg-sky-500/20 text-sky-300 border border-sky-400/30">Preset</span>
+        </div>
+
+        <button onclick="stampCheckpoint()" class="btn p w-full"><i data-lucide="bookmark-check" class="w-4 h-4"></i>Stamp temp + location checkpoint</button>
+      </div>
+
+      <!-- Live Outside Ambient vs Fridge Probe Telemetry + Visual Radar -->
+      <div class="card lg:col-span-7 rv space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h3 class="text-xl sm:text-2xl font-extrabold text-white flex items-center gap-2"><i data-lucide="thermometer-sun" class="w-5 h-5 text-amber-400"></i>Live ambient vs. cold-chain probe</h3>
+          <button onclick="syncAmbientToCalc()" class="btn g !py-1.5 !px-3 !text-xs"><i data-lucide="arrow-right-left" class="w-3.5 h-3.5 text-teal-400"></i>Sync to Ice-Pack Calc</button>
+        </div>
+
+        <div class="grid sm:grid-cols-3 gap-3">
+          <div class="rounded-2xl bg-slate-950/75 border border-amber-400/25 p-4">
+            <p class="text-xs font-bold text-slate-400 flex items-center gap-1.5"><i data-lucide="sun" class="w-3.5 h-3.5 text-amber-400"></i>Outside ambient</p>
+            <p id="ambtemp" class="text-3xl sm:text-4xl font-black text-amber-300 mt-1">31.4 °C</p>
+            <p id="ambmeta" class="text-xs text-slate-400 mt-1">Humidity 52% · Live/est.</p>
+          </div>
+          <div class="rounded-2xl bg-slate-950/75 border border-teal-400/25 p-4">
+            <p class="text-xs font-bold text-slate-400 flex items-center gap-1.5"><i data-lucide="snowflake" class="w-3.5 h-3.5 text-teal-400"></i>Active fridge / carrier</p>
+            <p id="tlfridge" class="text-3xl sm:text-4xl font-black text-teal-300 mt-1">5.1 °C</p>
+            <p id="tlfstatus" class="text-xs text-emerald-400 font-bold mt-1">2–8 °C target window</p>
+          </div>
+          <div class="rounded-2xl bg-slate-950/75 border border-sky-400/25 p-4">
+            <p class="text-xs font-bold text-slate-400 flex items-center gap-1.5"><i data-lucide="gauge" class="w-3.5 h-3.5 text-sky-400"></i>Thermal load (ΔT)</p>
+            <p id="tldelta" class="text-3xl sm:text-4xl font-black text-sky-300 mt-1">26.3 °C</p>
+            <p id="tlrisk" class="text-xs text-amber-300 font-bold mt-1">Moderate heat stress</p>
+          </div>
+        </div>
+
+        <!-- Visual Zone Radar + Manual Ambient Slider + Checkpoints -->
+        <div class="grid sm:grid-cols-5 gap-4 items-center rounded-2xl bg-slate-950/65 border border-white/10 p-4">
+          <div class="sm:col-span-2 flex items-center justify-center">
+            <svg viewBox="0 0 180 140" class="w-full max-w-[200px]">
+              <defs>
+                <radialGradient id="rgzone" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#2dd4bf" stop-opacity=".35"/><stop offset="100%" stop-color="#0284c7" stop-opacity="0"/></radialGradient>
+              </defs>
+              <circle cx="90" cy="70" r="62" fill="url(#rgzone)" stroke="rgba(45,212,191,.25)" stroke-dasharray="4 4"/>
+              <circle cx="90" cy="70" r="38" fill="none" stroke="rgba(56,189,248,.35)"/>
+              <line x1="18" y1="70" x2="162" y2="70" stroke="rgba(148,163,184,.2)"/>
+              <line x1="90" y1="8" x2="90" y2="132" stroke="rgba(148,163,184,.2)"/>
+              <circle cx="90" cy="70" r="7" fill="#2dd4bf"/>
+              <circle cx="90" cy="70" r="14" fill="none" stroke="#2dd4bf" stroke-width="2" opacity=".6"/>
+              <text id="svgcoord" x="90" y="128" text-anchor="middle" font-size="9" fill="#94a3b8" font-family="monospace">18.52°N, 73.86°E</text>
+            </svg>
+          </div>
+          <div class="sm:col-span-3 space-y-3">
+            <label class="block text-xs font-bold text-slate-300">Manual ambient override (if offline): <span id="ambov" class="text-amber-300">31 °C</span>
+              <input id="ambrange" type="range" min="-5" max="48" step="0.5" value="31.4" class="w-full accent-teal-400 mt-1" oninput="setManualAmbient(this.value)">
+            </label>
+            <div id="locadvice" class="text-xs text-slate-300 leading-relaxed bg-white/5 rounded-xl p-3 border border-white/10"></div>
+          </div>
+        </div>
+
+        <div>
+          <p class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Recent location &amp; temperature checkpoints</p>
+          <div id="loclogs" class="space-y-1.5 max-h-36 overflow-auto pr-1"></div>
+        </div>
+      </div>
+    </div>
   </div>
-  <div id="panel" class="rv"></div>
 </section>
 
-<section id="dash" class="max-w-6xl mx-auto px-4 py-12 space-y-6">
+<!-- Triage Tools with Dark Clinical Background -->
+<section id="tool" class="sec-clinic py-16">
+  <div class="max-w-6xl mx-auto px-4">
+    <div class="rv flex flex-wrap items-end justify-between gap-4 mb-8">
+      <div>
+        <p class="text-xs sm:text-sm font-black tracking-[0.2em] text-teal-400">TRIAGE TOOLS</p>
+        <h2 class="text-4xl sm:text-5xl lg:text-6xl font-black tracking-tight text-white mt-1">Check a vial in three ways</h2>
+      </div>
+      <nav id="tabs" class="flex flex-wrap gap-1 bg-slate-950/80 backdrop-blur-md p-1.5 rounded-2xl shadow-lg border border-teal-400/20"></nav>
+    </div>
+    <div id="panel" class="rv"></div>
+  </div>
+</section>
+
+<!-- Live Cold-Chain Telemetry (Dark Frosted Ice Background) -->
+<section id="fridge" class="sec-telemetry py-16">
+  <div class="max-w-6xl mx-auto px-4">
+    <div class="rv flex flex-wrap items-end justify-between gap-4 mb-8">
+      <div>
+        <span class="inline-flex items-center gap-2 text-xs font-extrabold tracking-[0.2em] uppercase text-teal-300 bg-teal-400/10 border border-teal-400/25 px-3.5 py-1.5 rounded-full mb-3"><span class="dot"></span>REAL-TIME COLD CHAIN</span>
+        <h2 class="text-4xl sm:text-5xl lg:text-6xl font-black tracking-tight text-white">Live fridge &amp; carrier monitor</h2>
+      </div>
+      <div class="flex flex-wrap items-center gap-3">
+        <label class="inline-flex items-center gap-2.5 px-3.5 py-2 rounded-xl bg-slate-950/75 border border-teal-400/25 cursor-pointer text-xs font-bold text-teal-200 select-none">
+          <input id="streamtoggle" type="checkbox" class="accent-teal-400 w-4 h-4" onchange="toggleStream()">
+          <span>Live sensor stream (demo)</span>
+        </label>
+        <button onclick="spikeTemp()" class="btn g-dark !py-2 !px-3 !text-xs"><i data-lucide="flame" class="w-4 h-4 text-amber-400"></i>Test excursion alert</button>
+      </div>
+    </div>
+
+    <div class="grid lg:grid-cols-5 gap-6">
+      <div class="card-dark lg:col-span-2 rv space-y-4">
+        <div id="fbanner"></div>
+        <select id="fname" class="field-dark"><option>PHC Fridge 01</option><option>PHC Fridge 02</option><option>Vaccine carrier 01</option></select>
+        <div class="flex gap-2">
+          <input id="ftemp" type="number" step="0.1" placeholder="Temperature °C, e.g. 5.2" class="field-dark flex-1">
+          <button class="btn p" onclick="addTemp()"><i data-lucide="plus" class="w-4 h-4"></i>Log</button>
+        </div>
+        <div class="grid grid-cols-4 gap-1.5">
+          <button class="btn g-dark !py-1.5 !px-2 !text-xs" onclick="quickTemp(3.5)">3.5 °C</button>
+          <button class="btn g-dark !py-1.5 !px-2 !text-xs" onclick="quickTemp(5.0)">5.0 °C</button>
+          <button class="btn g-dark !py-1.5 !px-2 !text-xs" onclick="quickTemp(7.4)">7.4 °C</button>
+          <button class="btn g-dark !py-1.5 !px-2 !text-xs text-red-300" onclick="quickTemp(9.2)">9.2 °C</button>
+        </div>
+        <p class="text-xs text-slate-400 leading-relaxed">Readings outside 2–8 °C trigger an immediate visual, audible, and browser notification alert, stamped with your active location.</p>
+      </div>
+      <div class="card-dark lg:col-span-3 rv">
+        <div class="flex flex-wrap justify-between items-center mb-3 gap-2">
+          <h3 class="text-xl font-bold text-white flex items-center gap-2"><i data-lucide="thermometer" class="w-5 h-5 text-teal-300"></i>Last 12 readings</h3>
+          <div class="flex items-center gap-3 text-xs text-slate-300">
+            <span>Green band = 2–8 °C</span>
+            <button onclick="exportFridgeCSV()" class="text-teal-300 hover:text-white font-bold underline underline-offset-2">Export CSV</button>
+          </div>
+        </div>
+        <div id="fchart"></div>
+        <div id="flist" class="mt-3 max-h-48 overflow-auto divide-y divide-white/10"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Dashboard -->
+<section id="dash" class="max-w-6xl mx-auto px-4 py-16 space-y-6">
   <div class="rv flex flex-wrap items-end justify-between gap-4">
-    <div><p class="text-xs font-black tracking-widest text-teal-700">IMPACT DASHBOARD</p><h2 class="text-3xl font-black text-slate-900">Live triage log</h2></div>
-    <div class="flex gap-2"><button class="btn g" onclick="exportLog()">Export CSV</button><button class="btn p" onclick="demo()"><i data-lucide="play" class="w-4 h-4"></i>Load emergency demo</button></div>
+    <div><p class="text-xs sm:text-sm font-black tracking-[0.2em] text-teal-400">IMPACT DASHBOARD</p><h2 class="text-4xl sm:text-5xl lg:text-6xl font-black tracking-tight text-white mt-1">Live triage log</h2></div>
+    <div class="flex flex-wrap gap-2">
+      <button class="btn g" onclick="exportLogCSV()"><i data-lucide="download" class="w-4 h-4 text-teal-400"></i>Export CSV</button>
+      <button class="btn g" onclick="shareHandover()"><i data-lucide="message-square-share" class="w-4 h-4 text-teal-400"></i>Shift summary</button>
+      <button class="btn g" onclick="window.print()"><i data-lucide="printer" class="w-4 h-4"></i>Print</button>
+      <button class="btn p" onclick="demo()"><i data-lucide="play" class="w-4 h-4"></i>Load emergency demo</button>
+    </div>
   </div>
   <div id="stats" class="grid sm:grid-cols-3 gap-4"></div>
   <div class="grid lg:grid-cols-3 gap-6">
     <div class="card space-y-4 rv">
-      <h3 class="font-bold text-slate-800">Save a checked batch</h3>
+      <h3 class="text-xl font-bold text-white">Save a checked batch</h3>
       <input id="bid" placeholder="Batch ID, e.g. DTP-24A17" class="field">
       <div class="grid grid-cols-2 gap-2"><select id="bv" class="field"></select><select id="bm" class="field"></select></div>
       <select id="bs" class="field"></select>
-      <label class='block text-xs font-bold text-slate-500'>Expiry date<input id='bx' type='date' class='field mt-1'></label>
-      <button class='btn g w-full' onclick='scanQR()'><i data-lucide='qr-code' class='w-4 h-4'></i>Scan batch QR</button>
+      <label class="block text-xs font-bold text-slate-400">Expiry date<input id="bx" type="date" class="field mt-1"></label>
+      <button class="btn g w-full" onclick="scanQR()"><i data-lucide="qr-code" class="w-4 h-4 text-teal-400"></i>Scan batch QR</button>
       <button class="btn p w-full" onclick="saveLog()"><i data-lucide="plus" class="w-4 h-4"></i>Save to log</button>
-      <div class="flex items-center gap-4 pt-2"><svg id="donut" viewBox="0 0 100 100" class="w-28 h-28 shrink-0"></svg><ul id="legend" class="text-sm space-y-2 flex-1"></ul></div>
+      <div class="flex items-center gap-4 pt-2"><svg id="donut" viewBox="0 0 100 100" class="w-28 h-28 shrink-0"></svg><ul id="legend" class="text-sm space-y-2 flex-1 text-slate-200"></ul></div>
     </div>
     <div class="card lg:col-span-2 rv">
       <div class="flex flex-wrap gap-3 justify-between items-center mb-3"><div id="filters" class="flex flex-wrap gap-1.5"></div><input id="q" placeholder="Search batches" oninput="renderRows()" class="field !w-48"></div>
@@ -233,110 +470,182 @@ body.theme-night .live-tile{background:#101e30;border-color:#26364a}
   </div>
   <div class="grid lg:grid-cols-5 gap-6">
     <div class="card lg:col-span-2 rv">
-      <h3 class="font-bold text-slate-800">Last checked per vaccine</h3>
-      <p class="text-xs text-slate-500 mb-3">Most recent batch status for each vaccine</p>
+      <h3 class="text-xl font-bold text-white">Last checked per vaccine</h3>
+      <p class="text-xs text-slate-400 mb-3">Most recent batch status for each vaccine</p>
       <div id="last" class="space-y-2"></div>
     </div>
     <div class="card lg:col-span-3 rv">
-      <div class="flex justify-between items-center mb-2"><h3 class="font-bold text-slate-800">Activity timeline</h3><button class="btn g !py-1 !px-3 !text-xs" onclick="clearHist()">Clear</button></div>
+      <div class="flex justify-between items-center mb-2"><h3 class="text-xl font-bold text-white">Activity timeline</h3><button class="btn g !py-1 !px-3 !text-xs" onclick="clearHist()">Clear</button></div>
       <div id="hist" class="max-h-96 overflow-auto pr-1"></div>
     </div>
   </div>
 </section>
 
-<section id='expiry' class='max-w-6xl mx-auto px-4 py-12'>
-  <div class='rv flex flex-wrap items-end justify-between gap-4 mb-6'>
-    <div><p class='text-xs font-black tracking-widest text-teal-700'>FIRST-EXPIRED, FIRST-OUT</p><h2 class='text-3xl font-black text-slate-900'>Use these first</h2></div>
-    <p class='text-sm text-slate-500 max-w-sm'>Batches expiring within 30 days, soonest first. Use them before newer stock.</p>
+<!-- Expiry FEFO -->
+<section id="expiry" class="max-w-6xl mx-auto px-4 py-12">
+  <div class="rv flex flex-wrap items-end justify-between gap-4 mb-6">
+    <div><p class="text-xs sm:text-sm font-black tracking-[0.2em] text-teal-400">FIRST-EXPIRED, FIRST-OUT</p><h2 class="text-4xl sm:text-5xl lg:text-6xl font-black tracking-tight text-white mt-1">Use these first</h2></div>
+    <p class="text-sm text-slate-400 max-w-sm">Batches expiring within 30 days, soonest first. Use them before newer stock.</p>
   </div>
-  <div id='expl' class='grid md:grid-cols-2 lg:grid-cols-3 gap-4'></div>
+  <div id="expl" class="grid md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
 </section>
 
-<section id='fridge' class='max-w-6xl mx-auto px-4 py-12'>
-  <div class='rv flex flex-wrap items-end justify-between gap-4 mb-6'>
-    <div><p class='text-xs font-black tracking-widest text-teal-700'>COLD CHAIN</p><h2 class='text-3xl font-black text-slate-900'>Fridge temperature log</h2></div>
-    <p class='text-sm text-slate-500 max-w-sm'>Record each fridge reading. Anything outside 2–8 °C is flagged and logged.</p>
-  </div>
-  <div class='grid lg:grid-cols-5 gap-6'>
-    <div class='card lg:col-span-2 rv space-y-4'>
-      <div id='fbanner'></div>
-      <select id='fname' class='field'><option>PHC Fridge 01</option><option>PHC Fridge 02</option><option>Vaccine carrier 01</option></select>
-      <input id='ftemp' type='number' step='0.1' placeholder='Temperature °C, e.g. 5.2' class='field'>
-      <button class='btn p w-full' onclick='addTemp()'><i data-lucide='thermometer' class='w-4 h-4'></i>Record reading</button>
-      <p class='text-xs text-slate-500'>Readings are saved on this device. Check the fridge at least twice a day.</p>
+<!-- Insulin Section with Dark Clinic Backdrop -->
+<section id="insulin" class="sec-clinic py-16">
+  <div class="max-w-6xl mx-auto px-4">
+    <div class="rv flex flex-wrap items-end justify-between gap-4 mb-8">
+      <div><p class="text-xs sm:text-sm font-black tracking-[0.2em] text-teal-400">FOR PATIENTS</p><h2 class="text-4xl sm:text-5xl lg:text-6xl font-black tracking-tight text-white mt-1">My insulin</h2></div>
+      <p class="text-sm text-slate-300 max-w-sm">Track how long your opened insulin vial can be used, and keep it safe at home.</p>
     </div>
-    <div class='card lg:col-span-3 rv'>
-      <div class='flex justify-between items-center mb-2'><h3 class='font-bold text-slate-800'>Last 12 readings</h3><span class='text-xs text-slate-500'>Green band = 2–8 °C</span></div>
-      <div id='fchart'></div>
-      <div id='flist' class='mt-3 max-h-48 overflow-auto'></div>
-    </div>
-  </div>
-</section>
-
-<section id='insulin' class='max-w-6xl mx-auto px-4 py-12'>
-  <div class='rv flex flex-wrap items-end justify-between gap-4 mb-6'>
-    <div><p class='text-xs font-black tracking-widest text-teal-700'>FOR PATIENTS</p><h2 class='text-3xl font-black text-slate-900'>My insulin</h2></div>
-    <p class='text-sm text-slate-500 max-w-sm'>Track how long your opened insulin vial can be used, and keep it safe at home.</p>
-  </div>
-  <div class='grid lg:grid-cols-5 gap-6'>
-    <div class='card lg:col-span-2 rv space-y-4'>
-      <label class='block text-sm font-bold text-slate-800'>Date you opened this vial<input id='iopen' type='date' class='field mt-2'></label>
-      <button class='btn p w-full' onclick='openIns()'><i data-lucide='droplet' class='w-4 h-4'></i>Save opening date</button>
-      <div>
-        <p class='text-sm font-bold text-slate-800 mb-2'>Did this insulin ever freeze?</p>
-        <div class='grid grid-cols-2 gap-2'><button class='chip' onclick='frz(false)'>No</button><button class='chip' onclick='frz(true)'>Yes</button></div>
-        <div id='frzmsg' class='mt-3'></div>
+    <div class="grid lg:grid-cols-5 gap-6">
+      <div class="card lg:col-span-2 rv space-y-4">
+        <label class="block text-sm font-bold text-slate-200">Date you opened this vial<input id="iopen" type="date" class="field mt-2"></label>
+        <button class="btn p w-full" onclick="openIns()"><i data-lucide="droplet" class="w-4 h-4"></i>Save opening date</button>
+        <div>
+          <p class="text-sm font-bold text-slate-200 mb-2">Did this insulin ever freeze?</p>
+          <div class="grid grid-cols-2 gap-2"><button class="chip" onclick="frz(false)">No</button><button class="chip" onclick="frz(true)">Yes</button></div>
+          <div id="frzmsg" class="mt-3"></div>
+        </div>
+      </div>
+      <div class="card lg:col-span-3 rv">
+        <div class="aspect-[16/9] rounded-2xl overflow-hidden mb-5 border border-teal-400/20 bg-slate-900">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrCB1tnU2itwFALURCedGXdaW83ITZlGr7lFEn_CW6wvtijMoBTCs-Yr64As4PwZkl2jveK6w9roW-GFfl3CPV68QQ7OYDbf1B2qeeGBqPFPCUkik2dAx9L3aiUTDb3nppUYzJyGOdc47gb6M2ghobBm7mRdhGtAMbjRzFkUEAOnew4kkAaT53BQ4JEqUByLk4EjijWfOMFTcbHzoGI-C2b_bpgXM8pZtD2bkcBBBkTZncw9DHq7lw" alt="Insulin vial beside an insulated cooling pouch" class="w-full h-full object-cover opacity-90">
+        </div>
+        <div id="insview"></div>
+        <div class="grid sm:grid-cols-3 gap-3 mt-5 text-sm">
+          <div class="rounded-xl bg-teal-500/15 border border-teal-400/25 p-3"><b class="text-teal-300">Keep unopened</b><p class="text-xs text-slate-300 mt-1">In the fridge at 2–8 °C, not against the freezer wall.</p></div>
+          <div class="rounded-xl bg-sky-500/15 border border-sky-400/25 p-3"><b class="text-sky-300">Never freeze</b><p class="text-xs text-slate-300 mt-1">Frozen insulin can lose its effect. Do not use it.</p></div>
+          <div class="rounded-xl bg-amber-500/15 border border-amber-400/25 p-3"><b class="text-amber-300">Carry it cool</b><p class="text-xs text-slate-300 mt-1">Use a cool pouch, away from sun and heat.</p></div>
+        </div>
       </div>
     </div>
-    <div class='card lg:col-span-3 rv'>
-      <div id='insview'></div>
-      <div class='grid sm:grid-cols-3 gap-3 mt-5 text-sm'>
-        <div class='rounded-xl bg-teal-50 p-3'><b>Keep unopened</b><p class='text-xs text-slate-600 mt-1'>In the fridge at 2–8 °C, not against the freezer wall.</p></div>
-        <div class='rounded-xl bg-sky-50 p-3'><b>Never freeze</b><p class='text-xs text-slate-600 mt-1'>Frozen insulin can lose its effect. Do not use it.</p></div>
-        <div class='rounded-xl bg-amber-50 p-3'><b>Carry it cool</b><p class='text-xs text-slate-600 mt-1'>Use a cool pouch, away from sun and heat.</p></div>
-      </div>
-    </div>
+    <p class="text-xs text-slate-400 mt-4">Discard dates vary by product. 28 days is a common in-use limit, but your insulin leaflet always comes first. Follow your doctor's advice.</p>
   </div>
-  <p class='text-xs text-slate-500 mt-4'>Discard dates vary by product. 28 days is a common in-use limit, but your insulin leaflet always comes first. Follow your doctor's advice.</p>
 </section>
 
-<section id='impact' class='max-w-6xl mx-auto px-4 py-12'>
-  <div class='rv mb-6'><p class='text-xs font-black tracking-widest text-teal-700'>IMPACT ESTIMATOR</p><h2 class='text-3xl font-black text-slate-900'>What could this save your PHC?</h2><p class='text-sm text-slate-500 mt-2 max-w-2xl'>Change the numbers to match your clinic. These are estimates from your own inputs, not measured results.</p></div>
-  <div class='grid lg:grid-cols-5 gap-6'>
-    <div class='card lg:col-span-2 rv space-y-5'>
-      <label class='block text-sm font-bold text-slate-800'>Vials used per month: <span id='iv1' class='text-teal-700'>300</span><input id='r1' type='range' min='50' max='2000' step='10' value='300' class='w-full accent-teal-600' oninput='impCalc()'></label>
-      <label class='block text-sm font-bold text-slate-800'>Current wastage rate: <span id='iv2' class='text-teal-700'>12</span>%<input id='r2' type='range' min='1' max='40' value='12' class='w-full accent-teal-600' oninput='impCalc()'></label>
-      <label class='block text-sm font-bold text-slate-800'>Share of that wastage VaxShield can prevent: <span id='iv3' class='text-teal-700'>25</span>%<input id='r3' type='range' min='5' max='60' value='25' class='w-full accent-teal-600' oninput='impCalc()'></label>
-      <label class='block text-sm font-bold text-slate-800'>Doses per vial: <span id='iv4' class='text-teal-700'>10</span><input id='r4' type='range' min='1' max='20' value='10' class='w-full accent-teal-600' oninput='impCalc()'></label>
+<!-- Impact Estimator -->
+<section id="impact" class="max-w-6xl mx-auto px-4 py-14">
+  <div class="rv mb-8"><p class="text-xs sm:text-sm font-black tracking-[0.2em] text-teal-400">IMPACT ESTIMATOR</p><h2 class="text-4xl sm:text-5xl lg:text-6xl font-black tracking-tight text-white mt-1">What could this save your PHC?</h2><p class="text-sm text-slate-400 mt-2 max-w-2xl">Change the numbers to match your clinic. These are estimates from your own inputs, not measured results.</p></div>
+  <div class="grid lg:grid-cols-5 gap-6">
+    <div class="card lg:col-span-2 rv space-y-5">
+      <label class="block text-sm font-bold text-slate-200">Vials used per month: <span id="iv1" class="text-teal-300">300</span><input id="r1" type="range" min="50" max="2000" step="10" value="300" class="w-full accent-teal-400 mt-1" oninput="impCalc()"></label>
+      <label class="block text-sm font-bold text-slate-200">Current wastage rate: <span id="iv2" class="text-teal-300">12</span>%<input id="r2" type="range" min="1" max="40" value="12" class="w-full accent-teal-400 mt-1" oninput="impCalc()"></label>
+      <label class="block text-sm font-bold text-slate-200">Share of that wastage VaxShield can prevent: <span id="iv3" class="text-teal-300">25</span>%<input id="r3" type="range" min="5" max="60" value="25" class="w-full accent-teal-400 mt-1" oninput="impCalc()"></label>
+      <label class="block text-sm font-bold text-slate-200">Doses per vial: <span id="iv4" class="text-teal-300">10</span><input id="r4" type="range" min="1" max="20" value="10" class="w-full accent-teal-400 mt-1" oninput="impCalc()"></label>
     </div>
-    <div class='card lg:col-span-3 rv'>
-      <div class='grid sm:grid-cols-2 gap-4'>
-        <div class='rounded-2xl bg-teal-50 p-4'><p class='text-xs font-bold text-slate-500'>Vials saved per month</p><p id='o1' class='text-4xl font-black text-slate-900'>0</p></div>
-        <div class='rounded-2xl bg-green-50 p-4'><p class='text-xs font-bold text-slate-500'>Doses saved per month</p><p id='o2' class='text-4xl font-black text-slate-900'>0</p></div>
-        <div class='rounded-2xl bg-sky-50 p-4'><p class='text-xs font-bold text-slate-500'>Vials saved per year</p><p id='o3' class='text-4xl font-black text-slate-900'>0</p></div>
-        <div class='rounded-2xl bg-amber-50 p-4'><p class='text-xs font-bold text-slate-500'>Doses saved per year</p><p id='o4' class='text-4xl font-black text-slate-900'>0</p></div>
+    <div class="card lg:col-span-3 rv">
+      <div class="grid sm:grid-cols-2 gap-4">
+        <div class="rounded-2xl bg-teal-500/15 border border-teal-400/25 p-4"><p class="text-xs font-bold text-teal-300">Vials saved per month</p><p id="o1" class="text-4xl sm:text-5xl font-black text-white mt-1">0</p></div>
+        <div class="rounded-2xl bg-emerald-500/15 border border-emerald-400/25 p-4"><p class="text-xs font-bold text-emerald-300">Doses saved per month</p><p id="o2" class="text-4xl sm:text-5xl font-black text-white mt-1">0</p></div>
+        <div class="rounded-2xl bg-sky-500/15 border border-sky-400/25 p-4"><p class="text-xs font-bold text-sky-300">Vials saved per year</p><p id="o3" class="text-4xl sm:text-5xl font-black text-white mt-1">0</p></div>
+        <div class="rounded-2xl bg-amber-500/15 border border-amber-400/25 p-4"><p class="text-xs font-bold text-amber-300">Doses saved per year</p><p id="o4" class="text-4xl sm:text-5xl font-black text-white mt-1">0</p></div>
       </div>
-      <p class='text-xs text-slate-500 mt-4'>Formula: vials per month × wastage rate × share prevented × doses per vial. Check every assumption against your own records before quoting these numbers.</p>
+      <p class="text-xs text-slate-400 mt-4">Formula: vials per month × wastage rate × share prevented × doses per vial. Check every assumption against your own records before quoting these numbers.</p>
     </div>
   </div>
 </section>
 
-<section id='how' class='max-w-6xl mx-auto px-4 py-12'>
-  <div class="rv text-center mb-10"><p class="text-xs font-black tracking-widest text-teal-700">HOW IT WORKS</p><h2 class="text-3xl font-black text-slate-900">From vial to decision in under a minute</h2></div>
+<!-- Transparency -->
+<section id="about" class="max-w-6xl mx-auto px-4 py-12">
+  <div class="rv mb-8"><p class="text-xs sm:text-sm font-black tracking-[0.2em] text-teal-400">TRANSPARENCY</p><h2 class="text-4xl sm:text-5xl lg:text-6xl font-black tracking-tight text-white mt-1">What works live now, and what needs validation</h2><p class="text-sm text-slate-400 mt-2 max-w-2xl">VaxShield supports a trained health worker's decision. It does not replace that decision.</p></div>
   <div class="grid md:grid-cols-3 gap-5">
-    <div class="rv card"><div class="w-12 h-12 rounded-2xl bg-teal-100 text-teal-700 flex items-center justify-center"><i data-lucide="camera"></i></div><h3 class="font-bold text-lg mt-4">1 · Look</h3><p class="text-sm text-slate-600 mt-2">Read the VVM stage or follow the shake-test steps. The app guides each step.</p></div>
-    <div class="rv card"><div class="w-12 h-12 rounded-2xl bg-sky-100 text-sky-700 flex items-center justify-center"><i data-lucide="flask-conical"></i></div><h3 class="font-bold text-lg mt-4">2 · Check</h3><p class="text-sm text-slate-600 mt-2">Apply WHO 2–8 °C rules and freeze-damage thresholds to the reading and the transit conditions.</p></div>
-    <div class="rv card"><div class="w-12 h-12 rounded-2xl bg-green-100 text-green-700 flex items-center justify-center"><i data-lucide="clipboard-check"></i></div><h3 class="font-bold text-lg mt-4">3 · Act</h3><p class="text-sm text-slate-600 mt-2">Use, prioritise or quarantine the batch, then log it so the dashboard shows the impact.</p></div>
+    <div class="rv card border-t-4 border-emerald-400"><h3 class="text-xl font-black text-white mb-3">Works live in browser</h3><ul class="text-sm text-slate-300 space-y-2 list-disc pl-5"><li>Supabase PostgreSQL backend with Realtime multi-device sync &amp; offline queue</li><li>Live GPS pinning &amp; Open-Meteo real-time ambient weather lookup</li><li>Live camera &amp; photo VVM pixel luminance comparison</li><li>30-minute shake-test timer, excursion alerts, batch QR &amp; CSV/shift export</li></ul></div>
+    <div class="rv card border-t-4 border-amber-400"><h3 class="text-xl font-black text-white mb-3">Simulated or indicative</h3><ul class="text-sm text-slate-300 space-y-2 list-disc pl-5"><li>Demo scan &amp; live sensor stream toggle (for training/demos without hardware)</li><li>Impact numbers, which depend on your clinic's assumptions</li><li>Temperature curve in the calculator (indicative thermal model)</li><li>Camera accuracy varies with lighting and glare</li></ul></div>
+    <div class="rv card border-t-4 border-red-400"><h3 class="text-xl font-black text-white mb-3">Needed before clinical rollout</h3><ul class="text-sm text-slate-300 space-y-2 list-disc pl-5"><li>Clinical calibration of VVM color thresholds across lighting conditions</li><li>Native-speaker review of medical translations</li><li>A pilot with ASHA workers or PHC staff</li><li>Strict Supabase Auth RLS policies (removing demo anon policies in schema.sql)</li><li>Health-authority approval and a data-privacy review</li></ul></div>
+  </div>
+</section>
+
+<!-- How it works -->
+<section id="how" class="max-w-6xl mx-auto px-4 py-14">
+  <div class="rv text-center mb-10"><p class="text-xs sm:text-sm font-black tracking-[0.2em] text-teal-400">HOW IT WORKS</p><h2 class="text-4xl sm:text-5xl lg:text-6xl font-black tracking-tight text-white mt-1">From vial to decision in under a minute</h2></div>
+  <div class="grid md:grid-cols-3 gap-5">
+    <div class="rv card">
+      <div class="aspect-[4/3] rounded-2xl overflow-hidden mb-4 border border-teal-400/20 bg-slate-900"><img src="https://lh3.googleusercontent.com/aida/ALJJyrD_7RfM6e3Asr9N9F3XmBA6Nr8LTPmey8E7WHZIpZlMmZb85qykoDTQ0BuGO_78X51Olz5PYpp3zltxD7KGrbrvikQ8ccCfmGDQcewYVPBzfKUT9Js_9Rx00ILZ7jc5ku-ibHnCfWvzXLMuqjcIriSxEDZw9OkWWzynagneFMMhv2qzl8q4-cPGiuDQVXUmPqzkQY9w0QoGkJrHpYDrYK24AU8ZHDGqQbo1r1860dpLn-zB" alt="Smartphone scanning a vaccine vial label" class="w-full h-full object-cover opacity-90"></div>
+      <div class="w-12 h-12 rounded-2xl bg-teal-500/20 text-teal-300 flex items-center justify-center border border-teal-400/30"><i data-lucide="camera"></i></div><h3 class="font-bold text-xl text-white mt-4">1 · Look</h3><p class="text-sm text-slate-300 mt-2">Align the VVM with the live camera sampler, upload a photo, or follow the shake-test steps.</p>
+    </div>
+    <div class="rv card">
+      <div class="aspect-[4/3] rounded-2xl overflow-hidden mb-4 border border-sky-400/20 bg-slate-900"><img src="https://lh3.googleusercontent.com/aida/ALJJyrAWRMOxfODCq85qolpxUjvZxSuMUD272xIoazO8F84Uniyk7hOC47Ph2xOEDblu-oZkHHBu8HyRFAS-M9Vx-i73i56Qo3NYSQkEIE1SMw4FFNakC-IGC_ZNkyqNy5pWRR6664pzVe6XqxMcGmgaq0mNxuO2jHm7u7ha5eU9HMOEOV24V0NmHmcbONNmvpXqQWQJHHawyfsm-wgv4ITxt6IuI1ZEA2oyiPA2J1dhAw2qe_PetA" alt="Control and test vaccine vials side by side" class="w-full h-full object-cover opacity-90"></div>
+      <div class="w-12 h-12 rounded-2xl bg-sky-500/20 text-sky-300 flex items-center justify-center border border-sky-400/30"><i data-lucide="flask-conical"></i></div><h3 class="font-bold text-xl text-white mt-4">2 · Check</h3><p class="text-sm text-slate-300 mt-2">Apply WHO 2–8 °C rules, ambient weather thermal load, and freeze-damage thresholds.</p>
+    </div>
+    <div class="rv card">
+      <div class="aspect-[4/3] rounded-2xl overflow-hidden mb-4 border border-emerald-400/20 bg-slate-900"><img src="https://lh3.googleusercontent.com/aida/ALJJyrDRlHfrT7PrJiLIAmb9raycxOjlVbjpujKOrNHDMBQPfrENdQR-eIlfQHHqm9ojkUUpuOSLSWPlBOo7-h4nRa4TqNs9AZ_jNyNAT6s7gB9zzJKA3N2ENwEeB-GTC1zTijzTeEZ5p7-Nu-Bn2dbNP0b1llkP-yhPagiuz8A4cBBdor6ZsFgydI5QyaUy2GfL8PfsI7faAHHpd7bVFEaWqf4G79R8OlSGDkXoonBdNk5AMJ_K" alt="Health worker logging verified vaccine vials in a clinic fridge" class="w-full h-full object-cover opacity-90"></div>
+      <div class="w-12 h-12 rounded-2xl bg-emerald-500/20 text-emerald-300 flex items-center justify-center border border-emerald-400/30"><i data-lucide="clipboard-check"></i></div><h3 class="font-bold text-xl text-white mt-4">3 · Act</h3><p class="text-sm text-slate-300 mt-2">Use, prioritise or quarantine the batch, then export CSV or share the location-stamped shift summary.</p>
+    </div>
   </div>
 </section>
 </main>
 
-<div id='qrbox' style='display:none' class='fixed inset-0 z-50 bg-slate-900/70 items-center justify-center p-4'><div class='card w-full max-w-sm'><p class='text-sm font-bold mb-2'>Point the camera at the batch QR code or barcode</p><div id='qr-reader' class='rounded-xl overflow-hidden'></div><button class='btn g w-full mt-3' onclick='stopQR()'>Close</button></div></div>
-<div id='tourbar' style='display:none' class='fixed bottom-4 left-1/2 -translate-x-1/2 z-50 items-center gap-3 bg-slate-900 text-white rounded-2xl px-4 py-3 shadow-2xl w-[92%] max-w-xl'><span id='tourtxt' class='text-sm flex-1'></span><button class='btn g !py-1.5 !px-3 !text-xs' onclick='step()'>Next</button><button class='btn g !py-1.5 !px-3 !text-xs' onclick='stopTour()'>Stop</button></div>
-<footer class="border-t border-slate-200 bg-white/60">
-  <div class="max-w-6xl mx-auto px-4 py-8 flex flex-col md:flex-row justify-between gap-4 text-sm text-slate-500">
-    <p class="flex items-center gap-2 font-bold text-slate-700"><i data-lucide="shield-check" class="w-4 h-4 text-teal-600"></i>VaxShield · GenXCode Tech Fest · AI for Social Impact &amp; Sustainability</p>
-    <p class="text-xs max-w-md">For informational purposes only. For medical advice or diagnosis, consult a professional. AI responses may include mistakes.</p>
+<!-- Floating Shake Timer HUD -->
+<div id="floating-timer" style="display:none" class="fixed bottom-20 md:bottom-5 right-4 z-40 bg-slate-950/95 backdrop-blur-lg text-white rounded-2xl px-4 py-2.5 shadow-2xl border border-teal-400/40 flex items-center gap-3">
+  <span class="dot"></span>
+  <div class="leading-tight">
+    <p class="text-[10px] uppercase tracking-wider text-teal-300 font-bold">Shake timer</p>
+    <p id="fltm" class="font-mono font-black text-base">30:00</p>
+  </div>
+  <button onclick="go('shake');$('#tool').scrollIntoView({behavior:'smooth'})" class="btn p !py-1 !px-2.5 !text-xs">View</button>
+</div>
+
+<!-- Dark Mobile Quick Action Dock -->
+<div class="mobile-dock md:hidden fixed bottom-0 inset-x-0 z-40 bg-slate-950/95 backdrop-blur-lg border-t border-teal-500/20 px-2 py-1.5 grid grid-cols-5 gap-1 text-[10px] font-bold text-slate-300">
+  <a href="#temploc" class="flex flex-col items-center py-1 hover:text-teal-300"><i data-lucide="map-pin" class="w-4 h-4 mb-0.5"></i>Location</a>
+  <a href="#tool" class="flex flex-col items-center py-1 hover:text-teal-300"><i data-lucide="scan-eye" class="w-4 h-4 mb-0.5"></i>Triage</a>
+  <a href="#fridge" class="flex flex-col items-center py-1 hover:text-teal-300"><i data-lucide="thermometer" class="w-4 h-4 mb-0.5"></i>Fridge</a>
+  <a href="#dash" class="flex flex-col items-center py-1 hover:text-teal-300"><i data-lucide="clipboard-list" class="w-4 h-4 mb-0.5"></i>Log</a>
+  <a href="#insulin" class="flex flex-col items-center py-1 hover:text-teal-300"><i data-lucide="droplet" class="w-4 h-4 mb-0.5"></i>Insulin</a>
+</div>
+
+<div id="qrbox" style="display:none" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm items-center justify-center p-4"><div class="card w-full max-w-sm"><p class="text-sm font-bold text-white mb-2">Point the camera at the batch QR code or barcode</p><div id="qr-reader" class="rounded-xl overflow-hidden"></div><button class="btn g w-full mt-3" onclick="stopQR()">Close</button></div></div>
+
+<!-- Supabase Cloud Backend Modal -->
+<!-- Clean Staff Login Modal -->
+<div id="sbmodal" style="display:none" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm items-center justify-center p-4 overflow-y-auto">
+  <div class="card w-full max-w-md space-y-4 my-auto">
+    <div class="flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5">
+        <span class="p w-9 h-9 rounded-xl flex items-center justify-center"><i data-lucide="shield-check" class="w-5 h-5"></i></span>
+        <div>
+          <h3 class="text-lg font-black text-white">PHC Staff Login</h3>
+          <p class="text-xs text-slate-400">Sign in to sync triage &amp; cold-chain logs to cloud</p>
+        </div>
+      </div>
+      <button class="btn g !py-1.5 !px-2.5" onclick="closeCloud()" aria-label="Close"><i data-lucide="x" class="w-4 h-4"></i></button>
+    </div>
+
+    <div id="sb-diag" class="rounded-xl bg-slate-950/80 border border-white/10 p-3 text-xs text-slate-300">Not signed in · saving locally on this device.</div>
+
+    <div id="sb-login-form" class="space-y-3">
+      <label class="block text-xs font-bold text-slate-300">Clinic / PHC ID
+        <input id="sb-clinic" class="field mt-1 font-mono text-xs" placeholder="phc-pune-01">
+      </label>
+      <label class="block text-xs font-bold text-slate-300">Staff Email
+        <input id="sb-email" type="email" class="field mt-1 text-xs" placeholder="nurse@phc.org">
+      </label>
+      <label class="block text-xs font-bold text-slate-300">Password
+        <input id="sb-pass" type="password" class="field mt-1 text-xs" placeholder="Min 6 characters">
+      </label>
+      <div class="grid grid-cols-2 gap-2 pt-1">
+        <button onclick="sbAuth('in')" class="btn p"><i data-lucide="log-in" class="w-4 h-4"></i>Sign In</button>
+        <button onclick="sbAuth('up')" class="btn g"><i data-lucide="user-plus" class="w-4 h-4 text-teal-400"></i>Create Account</button>
+      </div>
+    </div>
+
+    <div id="sb-active-actions" style="display:none" class="space-y-2">
+      <div class="grid grid-cols-2 gap-2">
+        <button onclick="pullFromCloud()" class="btn g"><i data-lucide="cloud-download" class="w-4 h-4 text-sky-400"></i>Sync Now</button>
+        <button onclick="pushAllToCloud()" class="btn g"><i data-lucide="cloud-upload" class="w-4 h-4 text-teal-400"></i>Push Local Data</button>
+      </div>
+      <button onclick="sbAuth('out')" class="btn g w-full text-red-300"><i data-lucide="log-out" class="w-4 h-4"></i>Sign Out</button>
+    </div>
+  </div>
+</div>
+
+
+<div id="tourbar" style="display:none" class="fixed bottom-16 md:bottom-4 left-1/2 -translate-x-1/2 z-50 items-center gap-3 bg-slate-950 text-white rounded-2xl px-4 py-3 shadow-2xl w-[92%] max-w-xl border border-teal-400/40"><span id="tourtxt" class="text-sm flex-1"></span><button class="btn g !py-1.5 !px-3 !text-xs" onclick="step()">Next</button><button class="btn g !py-1.5 !px-3 !text-xs" onclick="stopTour()">Stop</button></div>
+
+<footer class="border-t border-teal-500/20 bg-slate-950/85 backdrop-blur">
+  <div class="max-w-6xl mx-auto px-4 py-8 flex flex-col md:flex-row justify-between gap-4 text-sm text-slate-400">
+    <p class="flex items-center gap-2 font-bold text-white"><i data-lucide="shield-check" class="w-4 h-4 text-teal-400"></i>VaxShield · GenXCode Tech Fest · AI for Social Impact &amp; Sustainability</p>
+    <p class="text-xs max-w-md">For informational purposes only. For medical advice or diagnosis, consult a professional. Camera readings depend on lighting and must be visually confirmed.</p>
   </div>
 </footer>
 
@@ -344,7 +653,11 @@ body.theme-night .live-tile{background:#101e30;border-color:#26364a}
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const C = 2 * Math.PI * 54, CD = 2 * Math.PI * 40, RING = '#a16207';
-const K = {green:{bg:'bg-green-100 text-green-800',bd:'border-green-500'}, amber:{bg:'bg-amber-100 text-amber-800',bd:'border-amber-500'}, red:{bg:'bg-red-100 text-red-800',bd:'border-red-500'}};
+const K = {
+  green:{bg:'bg-emerald-500/20 text-emerald-300 border border-emerald-400/35', bd:'border-emerald-400', tx:'text-emerald-300'},
+  amber:{bg:'bg-amber-500/20 text-amber-300 border border-amber-400/35', bd:'border-amber-400', tx:'text-amber-300'},
+  red:{bg:'bg-red-500/20 text-red-300 border border-red-400/40', bd:'border-red-400', tx:'text-red-300'}
+};
 const LV = ['green','amber','red'], LVL = ['Low risk','Moderate risk','High risk'];
 const VVM = [
  {n:1, inner:'#fef9c3', v:'SAFE TO USE', k:'green', t:'The inner square is lighter than the outer circle. Cumulative heat exposure is low, so antigen should be intact. Use normally, first-expired first-out.'},
@@ -357,117 +670,483 @@ const VAX = ['DTP','Hepatitis B','Tetanus','Pentavalent','Oral Polio (OPV)','Hum
 const METH = ['VVM scan','Shake test','Ice-pack calc'], STAT = ['Safe to use','Use first','Discard','Quarantine'];
 const STEPS = ['Label two vials: Control (intentionally frozen reference) and Test (suspect). Same vaccine and batch.','Shake both vials vigorously for 30 seconds to make the suspension uniform.','Stand both vials upright and start the 30-minute sedimentation timer.','Watch the Control. Freeze-damaged aluminium adjuvant clumps and settles quickly.','Compare the Test vial with the Control and record your observation.'];
 const TABS = [['vvm','scan-eye','VVM Scanner'],['shake','flask-conical','Shake Test'],['calc','thermometer','Ice-Pack Calc']];
-const S = {tab:'vvm', v:2, scan:0, scanned:0, conf:0, f:'All', s:{t:'uniform', step:0, left:1800, run:0, dec:0}, c:{bio:'hepb', h:4, a:30, pack:'cond', r:null}, log:[], hist:[], fr:[], ins:null};
-let iv = null;
-let uploadedVialPhoto = "";
-const KEY = 'vaxshield-v1';
-function save(){ try { localStorage.setItem(KEY, JSON.stringify({log: S.log, hist: S.hist, fr: S.fr, ins: S.ins})); } catch (e) {} }
-function load(){ try { const d = JSON.parse(localStorage.getItem(KEY) || '{}'); S.log = d.log || []; S.hist = d.hist || []; S.fr = d.fr || []; S.ins = d.ins || null; } catch (e) {} }
-function ev(icon, title, status){ S.hist.unshift({ts: Date.now(), icon, title, status}); S.hist = S.hist.slice(0, 40); save(); if ($('#hist')) renderHist(); }
-function clearHist(){ S.hist = []; save(); renderHist(); }
-const ago = ts => { const m = Math.round((Date.now() - ts) / 60000); return m < 1 ? 'just now' : m < 60 ? m + ' min ago' : m < 1440 ? Math.round(m / 60) + ' h ago' : Math.round(m / 1440) + ' d ago'; };
 
+const PRESET_LOCS = [
+  {name:'PHC Main Cold Store', lat:18.5204, lng:73.8567, amb:31.4, hum:52},
+  {name:'Sub-Center Wardha', lat:20.7453, lng:78.6022, amb:36.2, hum:38},
+  {name:'Outreach Van · Nashik', lat:19.9975, lng:73.7898, amb:29.8, hum:58},
+  {name:'District Store · Nagpur', lat:21.1458, lng:79.0882, amb:38.5, hum:34}
+];
+
+const S = {
+  tab:'vvm', v:2, scan:0, scanned:0, conf:0, scanMode:'sim', camOn:false, lumRatio:null, photoPreview:null,
+  f:'All', s:{t:'uniform', step:0, left:1800, run:0, dec:0},
+  c:{bio:'hepb', h:4, a:31, pack:'cond', r:null},
+  loc:{name:'PHC Main Cold Store', lat:18.5204, lng:73.8567, acc:null, source:'Preset', amb:31.4, hum:52, weatherTs:null, logs:[]},
+  log:[], hist:[], fr:[], ins:null, queue:[], sound:true
+};
+let iv = null, camStream = null, streamIv = null, gpsWatchId = null;
+const KEY = 'vaxshield-v1', SB_KEY = 'vaxshield-sb';
+const cid = () => 'vs_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
+
+function save(){ try { localStorage.setItem(KEY, JSON.stringify({log: S.log, hist: S.hist, fr: S.fr, ins: S.ins, loc: S.loc, queue: S.queue})); } catch (e) {} }
+function load(){
+  try {
+    const d = JSON.parse(localStorage.getItem(KEY) || '{}');
+    S.log = d.log || []; S.hist = d.hist || []; S.fr = d.fr || []; S.ins = d.ins || null; S.queue = d.queue || [];
+    if (d.loc) S.loc = {...S.loc, ...d.loc, logs: d.loc.logs || []};
+  } catch (e) {}
+}
+function ev(icon, title, status){
+  const item = {cid: cid(), ts: Date.now(), icon, title, status};
+  S.hist.unshift(item); S.hist = S.hist.slice(0, 40); save();
+  if ($('#hist')) renderHist();
+  sbEnqueue('activity_events', 'upsert', {client_id: item.cid, clinic_id: SB.clinic, icon, title, status, created_at: new Date(item.ts).toISOString()});
+}
+function clearHist(){
+  S.hist = []; save(); renderHist();
+  sbEnqueue('activity_events', 'clear', null, {clinic_id: SB.clinic});
+}
+const ago = ts => { const m = Math.round((Date.now() - ts) / 60000); return m < 1 ? 'just now' : m < 60 ? m + ' min ago' : m < 1440 ? Math.round(m / 60) + ' h ago' : Math.round(m / 1440) + ' d ago'; };
 const icons = () => { if (window.lucide) lucide.createIcons(); };
-const toast = (m, bg = '#0f766e') => { const t = document.createElement('div'); t.className = 'toast'; t.style.background = bg; t.textContent = m; document.body.appendChild(t); setTimeout(() => t.remove(), 3000); };
+const toast = (m, bg = '#0f766e') => { const t = document.createElement('div'); t.className = 'toast'; t.style.background = bg; t.textContent = m; document.body.appendChild(t); setTimeout(() => t.remove(), 3100); };
 const burst = () => { for (let i = 0; i < 18; i++) { const d = document.createElement('i'); d.className = 'conf'; d.style.left = (40 + Math.random() * 20) + '%'; d.style.background = ['#2dd4bf','#f59e0b','#38bdf8','#22c55e'][i % 4]; d.style.setProperty('--x', (Math.random() * 280 - 140) + 'px'); document.body.appendChild(d); setTimeout(() => d.remove(), 1300); } };
 const fmt = n => String(Math.floor(n / 60)).padStart(2, '0') + ':' + String(n % 60).padStart(2, '0');
+
 function count(el, to){
   const from = +(el.dataset.cur || 0); el.dataset.cur = to;
   const t0 = performance.now();
   const f = t => { const k = Math.min(1, (t - t0) / 900); el.textContent = Math.round(from + (to - from) * (1 - (1 - k) ** 3)); if (k < 1) requestAnimationFrame(f); };
   requestAnimationFrame(f);
 }
-const go = t => { S.tab = t; renderTool(); };
-const pick = n => { if (!S.scan) { S.v = n; renderTool(); } };
-function previewVialPhoto(input){
-  const file = input && input.files && input.files[0];
-  if(!file) return;
-  if(!file.type.startsWith('image/')){ toast('Please choose an image file', '#b91c1c'); return; }
-  if(file.size > 8 * 1024 * 1024){ toast('Choose an image smaller than 8 MB', '#b91c1c'); input.value=''; return; }
-  const reader = new FileReader();
-  reader.onload = () => { uploadedVialPhoto = String(reader.result || ''); renderTool(); toast('Photo preview added'); };
-  reader.onerror = () => toast('Could not read that image', '#b91c1c');
-  reader.readAsDataURL(file);
+
+// ---------- Real-time Audio & Browser Notification Engine ----------
+let actx = null;
+function beep(type = 'ok'){
+  if (!S.sound) return;
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    if (actx.state === 'suspended') actx.resume();
+    const notes = type === 'alarm' ? [880, 660, 880] : type === 'done' ? [523.25, 659.25, 783.99] : [660];
+    notes.forEach((freq, idx) => {
+      const o = actx.createOscillator(), g = actx.createGain();
+      o.type = type === 'alarm' ? 'triangle' : 'sine';
+      o.frequency.value = freq;
+      const t = actx.currentTime + idx * 0.14;
+      g.gain.setValueAtTime(0.001, t);
+      g.gain.exponentialRampToValueAtTime(0.14, t + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.13);
+      o.connect(g); g.connect(actx.destination);
+      o.start(t); o.stop(t + 0.14);
+    });
+  } catch (e) {}
 }
-function clearVialPhoto(){ uploadedVialPhoto=''; renderTool(); toast('Photo preview removed'); }
+function toggleSound(){
+  S.sound = !S.sound;
+  const b = $('#soundbtn');
+  if (b) {
+    b.innerHTML = `<i data-lucide="${S.sound ? 'volume-2' : 'volume-x'}" class="w-4 h-4 ${S.sound ? 'text-teal-400' : 'text-slate-500'}"></i><span class="hidden sm:inline">${S.sound ? 'Alerts' : 'Muted'}</span>`;
+    icons();
+  }
+  if (S.sound) beep('ok');
+  toast(S.sound ? 'Sound alerts enabled' : 'Sound alerts muted');
+}
+async function askNotif(){
+  if (!('Notification' in window)) { toast('Notifications not supported on this browser', '#b45309'); return; }
+  const res = await Notification.requestPermission();
+  toast(res === 'granted' ? 'Live desktop/mobile alerts enabled' : 'Notification permission declined', res === 'granted' ? '#15803d' : '#b45309');
+  updateNotifBtn();
+}
+function updateNotifBtn(){
+  const b = $('#notifbtn');
+  if (!b || !('Notification' in window)) return;
+  const granted = Notification.permission === 'granted';
+  b.innerHTML = `<i data-lucide="${granted ? 'bell-ring' : 'bell'}" class="w-4 h-4 ${granted ? 'text-teal-400' : ''}"></i>`;
+  icons();
+}
+function pushNotif(title, body){
+  try {
+    if ('Notification' in window && Notification.permission === 'granted') new Notification(title, { body });
+    if (navigator.vibrate) navigator.vibrate([180, 90, 180]);
+  } catch (e) {}
+}
+
+// ---------- Real-time Clock, Connectivity & Status Strip ----------
+function tickClock(){
+  const el = $('#liveclock');
+  if (el) el.textContent = new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit', second:'2-digit'});
+}
+function updateNet(){
+  const p = $('#netpill'); if (!p) return;
+  const on = navigator.onLine;
+  p.className = on
+    ? 'inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30'
+    : 'inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30';
+  p.innerHTML = `<span class="w-1.5 h-1.5 rounded-full ${on ? 'bg-emerald-400' : 'bg-amber-400'}"></span>${on ? 'Online · Local sync ready' : 'Offline · Saving to device'}`;
+}
+function updateLiveHeader(){
+  const fp = $('#fridgepill');
+  const last = S.fr[0];
+  if (fp) {
+    if (!last) {
+      fp.className = 'inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700';
+      fp.textContent = 'Fridge: no reading';
+    } else {
+      const ok = last.v >= 2 && last.v <= 8;
+      fp.className = ok
+        ? 'inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-teal-500/15 text-teal-200 border border-teal-500/30'
+        : 'inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-red-500/25 text-red-200 border border-red-400/50 animate-pulse';
+      fp.textContent = `${last.n}: ${last.v.toFixed(1)} °C (${ok ? 'OK' : 'EXCURSION'})`;
+    }
+  }
+  const lp = $('#locpill');
+  if (lp) lp.innerHTML = `<i data-lucide="map-pin" class="w-3 h-3"></i><span>${esc(S.loc.name)} · ${Number(S.loc.amb).toFixed(1)} °C</span>`;
+  if (last) {
+    const exc = S.fr.filter(p => p.v < 2 || p.v > 8).length;
+    const ok = last.v >= 2 && last.v <= 8;
+    if ($('#herotitle')) $('#herotitle').textContent = 'LIVE · ' + last.n;
+    if ($('#herotemp')) $('#herotemp').textContent = last.v.toFixed(1) + ' °C';
+    if ($('#heroexc')) $('#heroexc').textContent = exc;
+    if ($('#herost')) {
+      $('#herost').textContent = ok ? 'OK' : 'ALERT';
+      $('#herost').className = 'text-lg font-black ' + (ok ? 'text-emerald-400' : 'text-red-400');
+    }
+  }
+  const ep = $('#exppill');
+  if (ep) {
+    const today = new Date(); today.setHours(0,0,0,0);
+    const soon = S.log.filter(e => e.x && Math.round((new Date(e.x + 'T00:00') - today) / 86400000) <= 7).length;
+    if (soon > 0) {
+      ep.className = 'hidden sm:inline-flex items-center gap-1 text-amber-300';
+      ep.innerHTML = `<i data-lucide="alert-triangle" class="w-3.5 h-3.5"></i>${soon} batch${soon > 1 ? 'es' : ''} ≤7d expiry`;
+    } else ep.textContent = '';
+  }
+  icons();
+}
+
+// ---------- Special Section: Temperature & Location Hub ----------
+function renderTempLoc(){
+  const L = S.loc;
+  const fTemp = S.fr[0] ? S.fr[0].v : 5.1;
+  const fOk = fTemp >= 2 && fTemp <= 8;
+  const delta = +(L.amb - fTemp).toFixed(1);
+  const heatLvl = L.amb >= 35 ? ['Extreme heat stress', 'text-red-400', 'High external heat (>35 °C). Pre-condition packs carefully, keep carriers shaded, and minimize lid-open time.']
+    : L.amb >= 26 ? ['Moderate heat stress', 'text-amber-300', 'Warm ambient conditions. Check vaccine carriers every 30 minutes and keep out of direct sunlight.']
+    : ['Low thermal stress', 'text-emerald-300', 'Mild outside temperature. Standard 2–8 °C conditioned ice-pack protocol applies.'];
+
+  if ($('#locpresets')) {
+    $('#locpresets').innerHTML = PRESET_LOCS.map((p, idx) => `<button onclick="pickPresetLoc(${idx})" class="chip !py-2 !px-2.5 !text-xs text-left truncate ${L.name === p.name ? 'on' : ''}">${esc(p.name)}</button>`).join('');
+  }
+  if ($('#locname') && document.activeElement !== $('#locname')) $('#locname').value = L.name;
+  if ($('#loccoords')) $('#loccoords').value = `${Number(L.lat).toFixed(4)}, ${Number(L.lng).toFixed(4)}`;
+  if ($('#maplink')) $('#maplink').href = `https://maps.google.com/?q=${L.lat},${L.lng}`;
+  if ($('#svgcoord')) $('#svgcoord').textContent = `${Number(L.lat).toFixed(2)}°N, ${Number(L.lng).toFixed(2)}°E`;
+  if ($('#gpsbadge')) {
+    $('#gpsbadge').textContent = L.source;
+    $('#gpsbadge').className = L.source === 'Live GPS'
+      ? 'px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/35'
+      : 'px-2.5 py-1 rounded-full text-xs font-bold bg-sky-500/20 text-sky-300 border border-sky-400/30';
+  }
+  if ($('#locmeta')) {
+    $('#locmeta').textContent = L.acc
+      ? `${L.source} locked · ±${Math.round(L.acc)} m accuracy`
+      : `${L.source} coordinates · click Detect GPS for live lock`;
+  }
+  if ($('#ambtemp')) $('#ambtemp').textContent = Number(L.amb).toFixed(1) + ' °C';
+  if ($('#ambmeta')) $('#ambmeta').textContent = `Humidity ${L.hum ?? '--'}% · ${L.weatherTs ? 'Live weather ' + ago(L.weatherTs) : 'Local / manual'}`;
+  if ($('#ambov')) $('#ambov').textContent = Number(L.amb).toFixed(1) + ' °C';
+  if ($('#ambrange')) $('#ambrange').value = L.amb;
+  if ($('#tlfridge')) {
+    $('#tlfridge').textContent = fTemp.toFixed(1) + ' °C';
+    $('#tlfridge').className = 'text-3xl sm:text-4xl font-black mt-1 ' + (fOk ? 'text-teal-300' : 'text-red-400');
+  }
+  if ($('#tlfstatus')) {
+    $('#tlfstatus').textContent = fOk ? '2–8 °C target window' : 'OUTSIDE 2–8 °C!';
+    $('#tlfstatus').className = 'text-xs font-bold mt-1 ' + (fOk ? 'text-emerald-400' : 'text-red-400');
+  }
+  if ($('#tldelta')) $('#tldelta').textContent = `${delta >= 0 ? '+' : ''}${delta.toFixed(1)} °C`;
+  if ($('#tlrisk')) { $('#tlrisk').textContent = heatLvl[0]; $('#tlrisk').className = 'text-xs font-bold mt-1 ' + heatLvl[1]; }
+  if ($('#locadvice')) $('#locadvice').textContent = heatLvl[2];
+
+  if ($('#loclogs')) {
+    $('#loclogs').innerHTML = L.logs.length
+      ? L.logs.slice(0, 6).map(x => `<div class="flex items-center justify-between gap-2 text-xs bg-slate-950/60 border border-white/10 rounded-xl px-3 py-2">
+          <span class="font-bold text-white truncate">${esc(x.name)} <span class="text-slate-400 font-mono">(${x.lat.toFixed(2)}, ${x.lng.toFixed(2)})</span></span>
+          <span class="shrink-0 text-amber-300 font-bold">Amb ${x.amb.toFixed(1)}°C</span>
+          <span class="shrink-0 font-bold ${x.fr >= 2 && x.fr <= 8 ? 'text-teal-300' : 'text-red-400'}">Fridge ${x.fr.toFixed(1)}°C</span>
+          <span class="shrink-0 text-slate-400">${ago(x.ts)}</span>
+        </div>`).join('')
+      : '<p class="text-xs text-slate-400">No location checkpoints stamped yet. Click "Stamp temp + location checkpoint" to record one.</p>';
+  }
+  updateLiveHeader();
+  icons();
+}
+
+function pickPresetLoc(idx){
+  const p = PRESET_LOCS[idx];
+  S.loc.name = p.name; S.loc.lat = p.lat; S.loc.lng = p.lng; S.loc.acc = null; S.loc.source = 'Preset';
+  S.loc.amb = p.amb; S.loc.hum = p.hum; S.loc.weatherTs = null;
+  save(); renderTempLoc();
+  fetchAmbientWeather(true);
+  toast(`Location set: ${p.name}`);
+}
+function updateCustomLoc(){
+  S.loc.name = $('#locname').value.trim() || 'Custom Location';
+  S.loc.source = 'Manual';
+  save(); updateLiveHeader();
+}
+function setManualAmbient(v){
+  S.loc.amb = parseFloat(v); S.loc.weatherTs = null;
+  save(); renderTempLoc();
+}
+function syncAmbientToCalc(){
+  S.c.a = Math.round(S.loc.amb);
+  go('calc');
+  $('#tool').scrollIntoView({behavior:'smooth'});
+  toast(`Synced ${S.c.a} °C ambient temperature to Ice-Pack Calc`);
+}
+function stampCheckpoint(){
+  const fTemp = S.fr[0] ? S.fr[0].v : 5.1;
+  const cp = {cid: cid(), name:S.loc.name, lat:S.loc.lat, lng:S.loc.lng, amb:+S.loc.amb, fr:fTemp, ts:Date.now(), source:S.loc.source};
+  S.loc.logs.unshift(cp);
+  S.loc.logs = S.loc.logs.slice(0, 30);
+  ev('map-pin', `${S.loc.name} · Amb ${Number(S.loc.amb).toFixed(1)}°C / Fridge ${fTemp.toFixed(1)}°C`, fTemp >= 2 && fTemp <= 8 ? 'Checkpoint OK' : 'Excursion');
+  sbEnqueue('location_checkpoints', 'upsert', {client_id: cp.cid, clinic_id: SB.clinic, location_name: cp.name, lat: cp.lat, lng: cp.lng, ambient_c: cp.amb, fridge_c: cp.fr, source: cp.source, created_at: new Date(cp.ts).toISOString()});
+  beep('ok');
+  toast(`Checkpoint stamped at ${S.loc.name}`, '#0f766e');
+  save(); renderTempLoc();
+}
+
+function detectGPS(){
+  if (!navigator.geolocation) { toast('Geolocation not supported in this browser — use a preset zone', '#b45309'); return; }
+  toast('Requesting GPS coordinates…');
+  navigator.geolocation.getCurrentPosition(pos => {
+    S.loc.lat = pos.coords.latitude;
+    S.loc.lng = pos.coords.longitude;
+    S.loc.acc = pos.coords.accuracy;
+    S.loc.source = 'Live GPS';
+    if (S.loc.name.startsWith('PHC Main') || S.loc.name.startsWith('Sub-Center') || S.loc.name.startsWith('Outreach') || S.loc.name.startsWith('District')) {
+      S.loc.name = 'Current GPS Field Site';
+    }
+    save(); renderTempLoc(); fetchAmbientWeather();
+    beep('ok');
+    toast(`GPS locked (±${Math.round(pos.coords.accuracy)} m)`, '#15803d');
+  }, err => {
+    toast('GPS unavailable or denied (' + err.message + '). Preset coordinates active.', '#b45309');
+  }, {enableHighAccuracy:true, timeout:10000});
+}
+
+function toggleWatchGPS(){
+  if (!navigator.geolocation) { toast('Geolocation not supported here', '#b45309'); return; }
+  const btn = $('#watchbtn');
+  if (gpsWatchId !== null) {
+    navigator.geolocation.clearWatch(gpsWatchId); gpsWatchId = null;
+    if (btn) btn.innerHTML = `<i data-lucide="navigation" class="w-4 h-4 text-sky-400"></i>Live GPS track`;
+    icons(); toast('Live GPS tracking stopped');
+    return;
+  }
+  gpsWatchId = navigator.geolocation.watchPosition(pos => {
+    S.loc.lat = pos.coords.latitude; S.loc.lng = pos.coords.longitude; S.loc.acc = pos.coords.accuracy; S.loc.source = 'Live GPS';
+    save(); renderTempLoc();
+  }, () => {}, {enableHighAccuracy:true, maximumAge:5000});
+  if (btn) btn.innerHTML = `<i data-lucide="navigation" class="w-4 h-4 text-emerald-400"></i>Tracking ON`;
+  icons(); toast('Live GPS tracking started');
+}
+
+async function fetchAmbientWeather(quiet = false){
+  try {
+    const url = `https://api.open-meteo.com/v1/forecast?latitude=${S.loc.lat}&longitude=${S.loc.lng}&current=temperature_2m,relative_humidity_2m`;
+    const res = await fetch(url);
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const data = await res.json();
+    if (data && data.current && typeof data.current.temperature_2m === 'number') {
+      S.loc.amb = data.current.temperature_2m;
+      S.loc.hum = data.current.relative_humidity_2m;
+      S.loc.weatherTs = Date.now();
+      save(); renderTempLoc();
+      if (!quiet) toast(`Live outside weather: ${S.loc.amb.toFixed(1)} °C (${S.loc.hum}% RH)`, '#0284c7');
+    }
+  } catch (e) {
+    if (!quiet) toast('Offline or weather API unreachable — use manual ambient slider', '#b45309');
+  }
+}
+
+// ---------- VVM Live Camera & Photo Pixel Luminance Analyser ----------
+const go = t => { if (S.tab === 'vvm' && t !== 'vvm') stopCam(); S.tab = t; renderTool(); };
+const pick = n => { if (!S.scan) { S.v = n; S.scanMode = 'manual'; renderTool(); } };
 
 function scan(){
   if (S.scan) return;
-  S.scan = 1; S.scanned = 0; renderTool();
+  S.scan = 1; S.scanned = 0; S.scanMode = 'sim'; S.photoPreview = null; renderTool();
   setTimeout(() => {
     const r = Math.random();
     S.v = r < .35 ? 1 : r < .7 ? 2 : r < .9 ? 3 : 4;
     S.conf = 90 + Math.floor(Math.random() * 9);
-    S.scan = 0; S.scanned = 1; renderTool();
-    ev('scan-eye', 'VVM scan · Stage ' + S.v, VVM[S.v - 1].v);
-    toast(`Stage ${S.v} detected · ${S.conf}% confidence`);
-  }, 2000);
+    S.scan = 0; S.scanned = 1; S.lumRatio = null; renderTool();
+    ev('scan-eye', 'VVM demo scan · Stage ' + S.v, VVM[S.v - 1].v);
+    beep('ok');
+    toast(`Demo: Stage ${S.v} · ${S.conf}% confidence`);
+  }, 1400);
+}
+
+async function startCam(){
+  if (S.camOn) { stopCam(); renderTool(); return; }
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    toast('Live camera not available here — try Photo Upload or Demo Scan', '#b45309'); return;
+  }
+  try {
+    camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false });
+    S.camOn = true; S.photoPreview = null; renderTool();
+    const vid = $('#vvmvid');
+    if (vid) { vid.srcObject = camStream; await vid.play(); }
+  } catch (e) {
+    toast('Camera permission denied or unavailable — upload a vial photo instead', '#b45309');
+  }
+}
+function stopCam(){
+  if (camStream) { camStream.getTracks().forEach(t => t.stop()); camStream = null; }
+  S.camOn = false;
+}
+
+function analyseImageSource(source, w, h, label){
+  const cv = document.createElement('canvas'), size = 240;
+  cv.width = size; cv.height = size;
+  const ctx = cv.getContext('2d', {willReadFrequently: true});
+  const side = Math.min(w, h);
+  ctx.drawImage(source, (w - side) / 2, (h - side) / 2, side, side, 0, 0, size, size);
+  const data = ctx.getImageData(0, 0, size, size).data;
+  const lum = (r, g, b) => 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  let inSum = 0, inN = 0, outSum = 0, outN = 0;
+  const cx = size / 2, cy = size / 2;
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      const dx = Math.abs(x - cx), dy = Math.abs(y - cy), dist = Math.hypot(x - cx, y - cy);
+      const idx = (y * size + x) * 4, L = lum(data[idx], data[idx + 1], data[idx + 2]);
+      if (dx <= 18 && dy <= 18) { inSum += L; inN++; }
+      else if (dist >= 34 && dist <= 56) { outSum += L; outN++; }
+    }
+  }
+  const ratio = (inSum / Math.max(1, inN)) / Math.max(1, outSum / Math.max(1, outN));
+  const stage = ratio > 1.18 ? 1 : ratio > 1.03 ? 2 : ratio >= 0.92 ? 3 : 4;
+  S.v = stage; S.lumRatio = ratio.toFixed(2);
+  S.conf = Math.min(97, Math.max(72, Math.round(78 + Math.abs(ratio - 1.0) * 42)));
+  S.scanned = 1; S.scanMode = 'pixel';
+  ev('camera', `${label} · Stage ${stage} (ratio ${S.lumRatio})`, VVM[stage - 1].v);
+  beep(stage >= 3 ? 'alarm' : 'ok');
+  toast(`${label}: Stage ${stage} (inner/outer ratio ${S.lumRatio})`, stage >= 3 ? '#b91c1c' : '#0f766e');
+}
+
+function captureCam(){
+  const vid = $('#vvmvid');
+  if (!vid || !vid.videoWidth) { toast('Waiting for camera frame…', '#b45309'); return; }
+  const snap = document.createElement('canvas');
+  snap.width = vid.videoWidth; snap.height = vid.videoHeight;
+  snap.getContext('2d').drawImage(vid, 0, 0);
+  S.photoPreview = snap.toDataURL('image/jpeg', 0.85);
+  analyseImageSource(vid, vid.videoWidth, vid.videoHeight, 'Live camera VVM');
+  stopCam(); renderTool();
+}
+
+function uploadPhoto(inp){
+  const file = inp.files && inp.files[0]; if (!file) return;
+  stopCam();
+  const reader = new FileReader();
+  reader.onload = e => {
+    const img = new Image();
+    img.onload = () => { S.photoPreview = e.target.result; analyseImageSource(img, img.width, img.height, 'Photo VVM check'); renderTool(); };
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(file);
 }
 
 // ---------- Tool panels ----------
 function renderTool(){
-  $('#tabs').innerHTML = TABS.map(([k, ic, l]) => `<button onclick="go('${k}')" class="btn ${S.tab === k ? 'p' : 'bg-transparent text-slate-600 hover:bg-slate-100'} !py-2 !px-3 !text-sm"><i data-lucide="${ic}" class="w-4 h-4"></i>${l}</button>`).join('');
+  $('#tabs').innerHTML = TABS.map(([k, ic, l]) => `<button onclick="go('${k}')" class="btn ${S.tab === k ? 'p' : 'bg-transparent text-slate-300 hover:bg-white/10'} !py-2 !px-3.5 !text-sm"><i data-lucide="${ic}" class="w-4 h-4"></i>${l}</button>`).join('');
   $('#panel').innerHTML = {vvm: vvmPanel, shake: shakePanel, calc: calcPanel}[S.tab]();
   icons();
   if (S.tab === 'vvm' && S.scanned) requestAnimationFrame(() => { const b = $('#conf'); if (b) b.style.width = S.conf + '%'; });
   if (S.tab === 'calc') calcPreview();
+  if (S.tab === 'vvm' && S.camOn && camStream) { const v = $('#vvmvid'); if (v && !v.srcObject) { v.srcObject = camStream; v.play().catch(()=>{}); } }
 }
+
 function vvmPanel(){
   const s = VVM[S.v - 1];
+  const vfInner = S.camOn
+    ? `<video id="vvmvid" autoplay playsinline muted class="absolute inset-0 w-full h-full object-cover"></video>
+       <div class="relative z-10 w-32 h-32 rounded-full border-4 border-teal-300/90 flex items-center justify-center shadow-lg"><div class="w-12 h-12 border-2 border-dashed border-white"></div></div>
+       <span class="absolute bottom-3 z-10 text-[10px] font-bold tracking-widest text-teal-200 bg-slate-950/80 px-2.5 py-1 rounded-full">ALIGN VVM CIRCLE &amp; SQUARE IN RETICLE</span>`
+    : S.photoPreview
+    ? `<img src="${S.photoPreview}" alt="Uploaded vial" class="absolute inset-0 w-full h-full object-cover">
+       <div class="relative z-10 w-32 h-32 rounded-full border-4 border-teal-300/90 flex items-center justify-center"><div class="w-12 h-12 border-2 border-dashed border-white"></div></div>`
+    : `<div class="w-36 h-36 rounded-full flex items-center justify-center shadow-2xl" style="background:${RING}"><div class="inner w-16 h-16 rounded-lg ${S.scan ? 'float' : ''}" style="background:${s.inner}"></div></div>`;
+
   return `<div class="grid lg:grid-cols-5 gap-6">
-  <div class="card lg:col-span-2 space-y-4">
+  <div class="card lg:col-span-2 space-y-3">
     <div class="vf relative aspect-[4/3] rounded-2xl overflow-hidden flex items-center justify-center">
       <i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
-      <div class="w-36 h-36 rounded-full flex items-center justify-center shadow-2xl" style="background:${RING}"><div class="inner w-16 h-16 rounded-lg ${S.scan ? 'float' : ''}" style="background:${s.inner}"></div></div>
-      ${S.scan ? '<div class="laser"></div><span class="absolute bottom-4 text-[11px] font-bold tracking-[.25em] text-teal-300">ANALYSING</span>' : ''}
+      ${vfInner}
+      ${S.scan ? '<div class="laser"></div><span class="absolute bottom-4 z-10 text-[11px] font-bold tracking-[.25em] text-teal-300">ANALYSING</span>' : ''}
     </div>
     <div class="grid grid-cols-2 gap-2">
-      <button class="btn p" onclick="scan()"><i data-lucide="scan-eye" class="w-4 h-4"></i>${S.scan ? 'Scanning…' : 'Scan vial'}</button>
-      <label class="btn g cursor-pointer"><i data-lucide="image" class="w-4 h-4"></i>Upload photo<input type="file" accept="image/*" capture="environment" class="hidden" onchange="previewVialPhoto(this)"></label>
+      ${S.camOn
+        ? `<button class="btn p" onclick="captureCam()"><i data-lucide="aperture" class="w-4 h-4"></i>Capture &amp; Read</button>
+           <button class="btn g" onclick="stopCam();renderTool()"><i data-lucide="x" class="w-4 h-4"></i>Stop camera</button>`
+        : `<button class="btn p" onclick="startCam()"><i data-lucide="camera" class="w-4 h-4"></i>Live camera</button>
+           <label class="btn g cursor-pointer"><i data-lucide="image" class="w-4 h-4 text-sky-400"></i>Photo check<input type="file" accept="image/*" capture="environment" class="hidden" onchange="uploadPhoto(this)"></label>`}
     </div>
-    ${uploadedVialPhoto ? `<div class="rounded-2xl border border-teal-100 bg-teal-50/70 p-3"><div class="flex items-center justify-between gap-2 mb-2"><span class="text-xs font-bold text-teal-800">Uploaded vial photo · preview only</span><button class="text-xs font-bold text-slate-500 underline" onclick="clearVialPhoto()">Remove</button></div><img src="${uploadedVialPhoto}" alt="Uploaded vaccine vial preview" class="upload-preview"></div>` : ''}
-    <p class="text-xs text-slate-500">Photo upload currently provides a local preview only. The stage result below is simulated for the demo; it is not computer vision or a real vaccine-safety decision.</p>
+    <button class="btn g w-full !text-xs" onclick="scan()"><i data-lucide="sparkles" class="w-4 h-4 text-teal-400"></i>${S.scan ? 'Scanning…' : 'Run simulated demo scan'}</button>
+    <p class="text-xs text-slate-400">Live camera &amp; photo upload compare center-square vs outer-ring pixel luminance. Always confirm visually in even daylight.</p>
   </div>
   <div class="lg:col-span-3 space-y-4">
-    <div class="card"><h3 class="font-bold text-slate-800 mb-3">Choose a VVM stage</h3>
+    <div class="card"><h3 class="text-xl font-bold text-white mb-3">Choose a VVM stage</h3>
       <div class="grid grid-cols-4 gap-3">${VVM.map(x => `<button onclick="pick(${x.n})" class="chip flex flex-col items-center gap-2 !p-3 ${x.n === S.v ? 'on' : ''}"><span class="w-11 h-11 rounded-full flex items-center justify-center" style="background:${RING}"><span class="inner w-5 h-5 rounded-sm" style="background:${x.inner}"></span></span><span class="text-xs font-bold">Stage ${x.n}</span></button>`).join('')}</div>
     </div>
     <div class="card border-l-8 ${K[s.k].bd} enter">
-      <div class="flex flex-wrap items-center justify-between gap-2"><span class="text-xs font-black tracking-wider text-slate-500">VVM STAGE ${s.n}</span><span class="px-3 py-1 rounded-full text-sm font-black pulse ${K[s.k].bg}">${s.v}</span></div>
-      <p class="mt-3 text-sm leading-relaxed">${s.t}</p><button class='btn g !py-1 !px-3 !text-xs mt-3' onclick='speak(this.previousElementSibling.textContent)'><i data-lucide='volume-2' class='w-4 h-4'></i>Read aloud</button>
-      ${S.scanned ? `<div class="mt-4"><div class="flex justify-between text-xs font-bold text-slate-500"><span>Model confidence</span><span>${S.conf}%</span></div><div class="h-2.5 bg-slate-100 rounded-full overflow-hidden mt-1.5"><div id="conf" class="bar h-full rounded-full" style="width:0"></div></div></div>` : ''}
-      <p class="text-xs text-slate-500 mt-4">Apply the discard point printed on your programme's VVM label. Reaction rate rises with temperature (Arrhenius-type kinetics), so time above 8 °C costs more than time at 2 °C.</p>
+      <div class="flex flex-wrap items-center justify-between gap-2"><span class="text-xs font-black tracking-wider text-slate-400">VVM STAGE ${s.n}${S.lumRatio ? ` · LUMINANCE RATIO ${S.lumRatio}` : ''}</span><span class="px-3 py-1 rounded-full text-sm font-black pulse ${K[s.k].bg}">${s.v}</span></div>
+      <p class="mt-3 text-sm text-slate-200 leading-relaxed">${s.t}</p>
+      <div class="flex flex-wrap gap-2 mt-3">
+        <button class='btn g !py-1.5 !px-3 !text-xs' onclick='speak(this.parentElement.previousElementSibling.textContent)'><i data-lucide='volume-2' class='w-4 h-4 text-teal-400'></i>Read aloud</button>
+        <button class='btn g !py-1.5 !px-3 !text-xs' onclick='quickLogFromTool("VVM scan", ${JSON.stringify(s.v === "USE FIRST" ? "Use first" : s.v === "SAFE TO USE" ? "Safe to use" : "Discard")})'><i data-lucide='clipboard-plus' class='w-4 h-4 text-teal-400'></i>Log result</button>
+      </div>
+      ${S.scanned ? `<div class="mt-4"><div class="flex justify-between text-xs font-bold text-slate-400"><span>${S.scanMode === 'pixel' ? 'Pixel contrast confidence' : 'Demo confidence'}</span><span class="text-teal-300">${S.conf}%</span></div><div class="h-2.5 bg-slate-800 rounded-full overflow-hidden mt-1.5"><div id="conf" class="bar h-full rounded-full" style="width:0"></div></div></div>` : ''}
+      <p class="text-xs text-slate-400 mt-4">Apply the discard point printed on your programme's VVM label. Reaction rate rises with temperature (Arrhenius-type kinetics), so time above 8 °C costs more than time at 2 °C.</p>
     </div>
   </div></div>`;
 }
 
+function quickLogFromTool(method, status){
+  $('#bm').value = method; $('#bs').value = status;
+  $('#dash').scrollIntoView({behavior:'smooth'}); $('#bid').focus();
+  toast('Prefilled batch form — enter Batch ID and save');
+}
+
 // ---------- Shake test ----------
 function shp(){ const e = 1800 - S.s.left; return {c: Math.min(1, e / 600), t: S.s.t === 'clumps' ? Math.min(1, e / 600) : Math.min(1, e / 1800 * .25)}; }
-const vial = (id, name, f, cl) => `<div class="flex flex-col items-center gap-2"><div class="relative w-16 h-40 border-2 border-slate-300 rounded-b-3xl rounded-t-md overflow-hidden bg-gradient-to-b from-sky-50 to-sky-100"><div id="${id}" class="sed absolute bottom-0 inset-x-0 ${cl ? 'bg-slate-600' : 'bg-slate-400'}" style="height:${f * 40}%"></div></div><span class="text-xs font-bold text-slate-700">${name}</span></div>`;
+const vial = (id, name, f, cl) => `<div class="flex flex-col items-center gap-2"><div class="relative w-16 h-40 border-2 border-teal-400/35 rounded-b-3xl rounded-t-md overflow-hidden bg-gradient-to-b from-slate-800 to-slate-900"><div id="${id}" class="sed absolute bottom-0 inset-x-0 ${cl ? 'bg-slate-300' : 'bg-teal-300/60'}" style="height:${f * 40}%"></div></div><span class="text-xs font-bold text-slate-300">${name}</span></div>`;
 function shakeRes(){
   const bad = S.s.t === 'clumps', k = bad ? 'red' : 'green';
-  return `<div class="enter rounded-2xl p-4 border-l-8 ${K[k].bd} ${bad ? 'bg-red-50' : 'bg-green-50'}"><div class="font-black ${bad ? 'text-red-700' : 'text-green-700'}">${bad ? 'DISCARD: freeze damage suspected' : 'PASS: safe to use'}</div><p class="text-sm mt-1">${bad ? 'The Test vial clumps and settles like the frozen Control. The aluminium adjuvant has aggregated irreversibly. Quarantine the batch and report it.' : 'The Test vial stays uniformly suspended and settles slowly, like an unfrozen vial. Check the label, then record the batch.'}</p><button class='btn g !py-1 !px-3 !text-xs mt-3' onclick='speak(this.previousElementSibling.textContent)'><i data-lucide='volume-2' class='w-4 h-4'></i>Read aloud</button></div>`;
+  return `<div class="enter rounded-2xl p-4 border-l-8 ${K[k].bd} ${bad ? 'bg-red-500/15' : 'bg-emerald-500/15'}"><div class="font-black ${bad ? 'text-red-300' : 'text-emerald-300'}">${bad ? 'DISCARD: freeze damage suspected' : 'PASS: safe to use'}</div><p class="text-sm text-slate-200 mt-1">${bad ? 'The Test vial clumps and settles like the frozen Control. The aluminium adjuvant has aggregated irreversibly. Quarantine the batch and report it.' : 'The Test vial stays uniformly suspended and settles slowly, like an unfrozen vial. Check the label, then record the batch.'}</p><div class="flex flex-wrap gap-2 mt-3"><button class='btn g !py-1.5 !px-3 !text-xs' onclick='speak(this.parentElement.previousElementSibling.textContent)'><i data-lucide='volume-2' class='w-4 h-4 text-teal-400'></i>Read aloud</button><button class='btn g !py-1.5 !px-3 !text-xs' onclick='quickLogFromTool("Shake test", "${bad ? 'Quarantine' : 'Safe to use'}")'><i data-lucide='clipboard-plus' class='w-4 h-4 text-teal-400'></i>Log result</button></div></div>`;
 }
 function shakePanel(){
   const s = S.s, p = shp(), el = 1800 - s.left;
   return `<div class="grid lg:grid-cols-5 gap-6">
   <div class="card lg:col-span-2 space-y-4">
-    <div class="flex items-center justify-between"><h3 class="font-bold text-slate-800">WHO shake protocol</h3><span class="text-xs font-bold text-teal-700 bg-teal-50 px-2.5 py-1 rounded-full">Step ${s.step + 1} of 5</span></div>
-    <div class="flex gap-1.5">${STEPS.map((_, i) => `<span class="h-1.5 flex-1 rounded-full transition-all duration-500 ${i <= s.step ? 'bg-teal-500' : 'bg-slate-200'}"></span>`).join('')}</div>
-    <div class="enter rounded-2xl bg-gradient-to-br from-teal-50 to-sky-50 p-4 min-h-[7rem]"><p class="text-sm font-medium text-slate-700">${STEPS[s.step]}</p></div>
+    <div class="flex items-center justify-between"><h3 class="text-xl font-bold text-white">WHO shake protocol</h3><span class="text-xs font-bold text-teal-300 bg-teal-500/15 border border-teal-400/25 px-2.5 py-1 rounded-full">Step ${s.step + 1} of 5</span></div>
+    <div class="flex gap-1.5">${STEPS.map((_, i) => `<span class="h-1.5 flex-1 rounded-full transition-all duration-500 ${i <= s.step ? 'bg-teal-400' : 'bg-slate-800'}"></span>`).join('')}</div>
+    <div class="enter rounded-2xl bg-slate-950/70 border border-teal-400/20 p-4 min-h-[7rem]"><p class="text-sm font-medium text-slate-200">${STEPS[s.step]}</p></div>
     <div class="flex justify-between"><button class="btn g" onclick="shStep(-1)">‹ Back</button><button class="btn p" onclick="shStep(1)">Next ›</button></div>
-    <p class="text-xs text-slate-500">For aluminium-adjuvanted vaccines (DTP, HepB, Tetanus, Pentavalent). Freezing makes the adjuvant aggregate irreversibly.</p>
+    <p class="text-xs text-slate-400">For aluminium-adjuvanted vaccines (DTP, HepB, Tetanus, Pentavalent). Freezing makes the adjuvant aggregate irreversibly.</p>
   </div>
   <div class="lg:col-span-3 card space-y-5">
     <div class="flex flex-wrap items-center justify-around gap-6">
       <div class="relative w-40 h-40">
-        <svg viewBox="0 0 120 120" class="w-full h-full -rotate-90"><defs><linearGradient id="rg"><stop offset="0" stop-color="#14b8a6"/><stop offset="1" stop-color="#0ea5e9"/></linearGradient></defs><circle cx="60" cy="60" r="54" fill="none" stroke="#e2e8f0" stroke-width="10"/><circle id="ring" cx="60" cy="60" r="54" fill="none" stroke="url(#rg)" stroke-width="10" stroke-linecap="round" stroke-dasharray="${C}" style="stroke-dashoffset:${C * (1 - el / 1800)}" class="ring"/></svg>
-        <div class="absolute inset-0 flex items-center justify-center"><span id="tm" class="text-3xl font-mono font-black text-slate-800">${fmt(s.left)}</span></div>
+        <svg viewBox="0 0 120 120" class="w-full h-full -rotate-90"><defs><linearGradient id="rg"><stop offset="0" stop-color="#2dd4bf"/><stop offset="1" stop-color="#38bdf8"/></linearGradient></defs><circle cx="60" cy="60" r="54" fill="none" stroke="#1e293b" stroke-width="10"/><circle id="ring" cx="60" cy="60" r="54" fill="none" stroke="url(#rg)" stroke-width="10" stroke-linecap="round" stroke-dasharray="${C}" style="stroke-dashoffset:${C * (1 - el / 1800)}" class="ring"/></svg>
+        <div class="absolute inset-0 flex items-center justify-center"><span id="tm" class="text-3xl font-mono font-black text-white">${fmt(s.left)}</span></div>
       </div>
       <div class="flex gap-6 items-end">${vial('sc', 'Control', p.c, true)}${vial('st', 'Test', p.t, s.t === 'clumps')}</div>
     </div>
     <div class="flex flex-wrap justify-center gap-2"><button class="btn p" onclick="shTimer()"><span id="sb">${s.run ? 'Pause' : 'Start timer'}</span></button><button class="btn g" onclick="shJump()">Jump 10 min</button><button class="btn g" onclick="shReset()">Reset</button></div>
-    <div><p class="text-sm font-bold text-slate-800 mb-2">Compare the Test vial with the Control</p>
+    <div><p class="text-sm font-bold text-white mb-2">Compare the Test vial with the Control</p>
       <div class="grid sm:grid-cols-2 gap-3"><button class="chip ${s.t === 'uniform' ? 'on' : ''}" onclick="shObs('uniform')">Stays cloudy and uniform, settles slowly</button><button class="chip ${s.t === 'clumps' ? 'on' : ''}" onclick="shObs('clumps')">Clumps and settles fast, like the Control</button></div>
     </div>
     <button class="btn p w-full" onclick="shDecide()"><i data-lucide="gavel" class="w-4 h-4"></i>Get Pass / Discard decision</button>
@@ -475,6 +1154,8 @@ function shakePanel(){
   </div></div>`;
 }
 function shUpdate(){
+  const fl = $('#floating-timer');
+  if (fl) { fl.style.display = S.s.run ? 'flex' : 'none'; if ($('#fltm')) $('#fltm').textContent = fmt(S.s.left); }
   const r = $('#ring'); if (!r) return;
   const p = shp();
   r.style.strokeDashoffset = C * (1 - (1800 - S.s.left) / 1800);
@@ -482,15 +1163,15 @@ function shUpdate(){
   $('#sc').style.height = p.c * 40 + '%';
   const t = $('#st');
   t.style.height = p.t * 40 + '%';
-  t.className = 'sed absolute bottom-0 inset-x-0 ' + (S.s.t === 'clumps' ? 'bg-slate-600' : 'bg-slate-400');
+  t.className = 'sed absolute bottom-0 inset-x-0 ' + (S.s.t === 'clumps' ? 'bg-slate-300' : 'bg-teal-300/60');
   $('#sb').textContent = S.s.run ? 'Pause' : 'Start timer';
 }
 function shStep(d){ S.s.step = Math.min(4, Math.max(0, S.s.step + d)); renderTool(); }
 function shObs(v){ S.s.t = v; S.s.dec = 0; renderTool(); }
 function shDecide(){
   S.s.dec = 1;
-  if (S.s.t !== 'clumps') { burst(); toast('Test vial passes the freeze check', '#15803d'); }
-  else toast('Freeze damage suspected: quarantine the batch', '#b91c1c');
+  if (S.s.t !== 'clumps') { burst(); beep('done'); toast('Test vial passes the freeze check', '#15803d'); }
+  else { beep('alarm'); toast('Freeze damage suspected: quarantine the batch', '#b91c1c'); }
   ev('flask-conical', 'Shake test · ' + (S.s.t === 'clumps' ? 'freeze damage' : 'passed'), S.s.t === 'clumps' ? 'Discard' : 'Safe to use');
   renderTool();
 }
@@ -500,14 +1181,19 @@ function shTimer(){
     S.s.run = 1;
     iv = setInterval(() => {
       if (S.s.left > 0) S.s.left--;
-      if (S.s.left <= 0) { clearInterval(iv); S.s.run = 0; }
-      if (S.tab === 'shake') shUpdate();
+      if (S.s.left === 1200) { beep('ok'); toast('10-min checkpoint: watch Control settling'); pushNotif('VaxShield Shake Timer', '10 minutes elapsed — check Control vial sedimentation.'); }
+      if (S.s.left <= 0) {
+        clearInterval(iv); S.s.run = 0;
+        beep('done'); toast('30-min shake timer complete! Compare vials now.', '#0f766e');
+        pushNotif('VaxShield Shake Test Complete', '30 minutes reached. Compare Test vial with Control.');
+      }
+      shUpdate();
     }, 1000);
   }
   shUpdate();
 }
 function shJump(){ S.s.left = 1200; shUpdate(); }
-function shReset(){ clearInterval(iv); Object.assign(S.s, {left:1800, run:0, dec:0, step:0}); renderTool(); }
+function shReset(){ clearInterval(iv); Object.assign(S.s, {left:1800, run:0, dec:0, step:0}); shUpdate(); renderTool(); }
 
 // ---------- Ice-pack calculator ----------
 function calcCore(){
@@ -534,41 +1220,41 @@ function calcPreview(){
   n.style.left = (r.fr ? 100 : Math.min(100, r.dh / 8 * 100)) + '%';
   const l = $('#rl');
   l.textContent = LVL[r.l];
-  l.className = 'mt-3 text-sm font-extrabold ' + K[LV[r.l]].bg.split(' ')[1];
+  l.className = 'mt-3 text-sm font-extrabold ' + K[LV[r.l]].tx;
   const W = 600, H = 220, lo = Math.min(-6, b.lo - 2), Y = v => H - 12 - ((v - lo) / (40 - lo)) * (H - 24);
   const tss = b.fr ? (b.lo + b.hi) / 2 : 2 + .3 * (a - 2), st = b.fr ? tss : (c.pack === 'frozen' ? -4 : 4);
   const P = [...Array(41)].map((_, i) => { const t = h * i / 40, v = tss + (st - tss) * Math.exp(-t / 1.5); return (i * W / 40).toFixed(1) + ',' + Y(v).toFixed(1); });
   $('#chart').innerHTML = `<svg viewBox="0 0 ${W} ${H}" class="w-full h-auto">
-    <rect x="0" y="${Y(b.hi)}" width="${W}" height="${Y(b.lo) - Y(b.hi)}" fill="#22c55e" fill-opacity=".15"/>
-    <line x1="0" x2="${W}" y1="${Y(0)}" y2="${Y(0)}" stroke="#ef4444" stroke-dasharray="6 6" stroke-opacity=".6"/>
-    <text x="8" y="${Y(0) - 6}" font-size="12" fill="#ef4444">0 °C freeze line</text>
-    <polyline points="${P.join(' ')}" fill="none" stroke="#0d9488" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" pathLength="1" class="draw"/>
-    <circle cx="${W}" cy="${Y(tss)}" r="6" fill="#0d9488"/></svg>
-    <p class="text-xs text-slate-500 mt-2">Steady state ≈ ${tss.toFixed(1)} °C after about ${h} h. Indicative model only.</p>`;
+    <rect x="0" y="${Y(b.hi)}" width="${W}" height="${Y(b.lo) - Y(b.hi)}" fill="#2dd4bf" fill-opacity=".14"/>
+    <line x1="0" x2="${W}" y1="${Y(0)}" y2="${Y(0)}" stroke="#f87171" stroke-dasharray="6 6" stroke-opacity=".6"/>
+    <text x="8" y="${Y(0) - 6}" font-size="12" fill="#fca5a5">0 °C freeze line</text>
+    <polyline points="${P.join(' ')}" fill="none" stroke="#2dd4bf" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" pathLength="1" class="draw"/>
+    <circle cx="${W}" cy="${Y(tss)}" r="6" fill="#2dd4bf"/></svg>
+    <p class="text-xs text-slate-400 mt-2">Steady state ≈ ${tss.toFixed(1)} °C after about ${h} h. Indicative model only.</p>`;
 }
 const setC = (k, v, id, u) => { S.c[k] = v; $('#' + id).textContent = v + u; calcPreview(); };
-function calcRun(){ S.c.r = calcCore(); ev('thermometer', 'Ice-pack check · ' + BIO[S.c.bio].n + ' · ' + S.c.h + ' h at ' + S.c.a + ' °C', LVL[S.c.r.l]); renderTool(); }
+function calcRun(){ S.c.r = calcCore(); ev('thermometer', 'Ice-pack check · ' + BIO[S.c.bio].n + ' · ' + S.c.h + ' h at ' + S.c.a + ' °C', LVL[S.c.r.l]); beep(S.c.r.l === 2 ? 'alarm' : 'ok'); renderTool(); }
 function calcRes(r){
-  return `<div class="card enter border-l-8 ${K[LV[r.l]].bd}"><span class="px-3 py-1 rounded-full text-sm font-black ${K[LV[r.l]].bg}">${LVL[r.l]}</span><ul class="mt-3 space-y-2 text-sm">${r.it.map((x, i) => `<li class="enter" style="animation-delay:${i * .12}s">• ${x}</li>`).join('')}</ul><button class='btn g !py-1 !px-3 !text-xs mt-3' onclick='speak(this.previousElementSibling.innerText)'><i data-lucide='volume-2' class='w-4 h-4'></i>Read aloud</button></div>`;
+  return `<div class="card enter border-l-8 ${K[LV[r.l]].bd}"><span class="px-3 py-1 rounded-full text-sm font-black ${K[LV[r.l]].bg}">${LVL[r.l]}</span><ul class="mt-3 space-y-2 text-sm text-slate-200">${r.it.map((x, i) => `<li class="enter" style="animation-delay:${i * .12}s">• ${x}</li>`).join('')}</ul><button class='btn g !py-1.5 !px-3 !text-xs mt-3' onclick='speak(this.previousElementSibling.innerText)'><i data-lucide='volume-2' class='w-4 h-4 text-teal-400'></i>Read aloud</button></div>`;
 }
 function calcPanel(){
   const c = S.c;
   return `<div class="grid lg:grid-cols-5 gap-6">
   <div class="card lg:col-span-2 space-y-5">
-    <div><p class="text-sm font-bold text-slate-800 mb-2">Biologic</p>
+    <div><p class="text-sm font-bold text-white mb-2">Biologic</p>
       <div class="grid grid-cols-2 gap-2">${Object.entries(BIO).map(([k, b]) => `<button class="chip !py-2 ${c.bio === k ? 'on' : ''}" onclick="S.c.bio='${k}';renderTool()">${b.n}</button>`).join('')}</div></div>
-    <label class="block text-sm font-bold text-slate-800">Transit time <span id="hv" class="text-teal-700">${c.h} h</span>
-      <input type="range" min="0" max="24" step="0.5" value="${c.h}" class="w-full accent-teal-600" oninput="setC('h',this.value,'hv',' h')"></label>
-    <label class="block text-sm font-bold text-slate-800">Outside temperature <span id="av" class="text-teal-700">${c.a} °C</span>
-      <input type="range" min="-5" max="45" step="1" value="${c.a}" class="w-full accent-teal-600" oninput="setC('a',this.value,'av',' °C')"></label>
-    <div><p class="text-sm font-bold text-slate-800 mb-2">Ice packs</p>
+    <label class="block text-sm font-bold text-slate-200">Transit time <span id="hv" class="text-teal-300">${c.h} h</span>
+      <input type="range" min="0" max="24" step="0.5" value="${c.h}" class="w-full accent-teal-400 mt-1" oninput="setC('h',this.value,'hv',' h')"></label>
+    <label class="block text-sm font-bold text-slate-200">Outside temperature <span id="av" class="text-teal-300">${c.a} °C</span>
+      <input type="range" min="-5" max="45" step="1" value="${c.a}" class="w-full accent-teal-400 mt-1" oninput="setC('a',this.value,'av',' °C')"></label>
+    <div><p class="text-sm font-bold text-white mb-2">Ice packs</p>
       <div class="flex gap-2"><button class="chip flex-1 ${c.pack === 'cond' ? 'on' : ''}" onclick="S.c.pack='cond';renderTool()">Conditioned</button><button class="chip flex-1 ${c.pack === 'frozen' ? 'on' : ''}" onclick="S.c.pack='frozen';renderTool()">Frozen</button></div></div>
   </div>
   <div class="lg:col-span-3 space-y-4">
-    <div class="card"><div class="flex flex-wrap justify-between items-center mb-2 gap-2"><h3 class="font-bold text-slate-800">Predicted vial temperature</h3><span class="text-xs text-slate-500">Green band = 2–8 °C window</span></div><div id="chart"></div></div>
+    <div class="card"><div class="flex flex-wrap justify-between items-center mb-2 gap-2"><h3 class="text-xl font-bold text-white">Predicted vial temperature</h3><span class="text-xs text-slate-400">Green band = 2–8 °C window</span></div><div id="chart"></div></div>
     <div class="card">
-      <div class="relative h-4 rounded-full" style="background:linear-gradient(90deg,#22c55e,#f59e0b 55%,#ef4444)"><div id="nd" class="needle absolute -top-1.5 w-7 h-7 -ml-3.5 rounded-full bg-white border-4 border-slate-700 shadow" style="left:0%"></div></div>
-      <p id="rl" class="mt-3 text-sm font-extrabold text-green-800">Low risk</p>
+      <div class="relative h-4 rounded-full" style="background:linear-gradient(90deg,#10b981,#f59e0b 55%,#ef4444)"><div id="nd" class="needle absolute -top-1.5 w-7 h-7 -ml-3.5 rounded-full bg-white border-4 border-slate-900 shadow" style="left:0%"></div></div>
+      <p id="rl" class="mt-3 text-sm font-extrabold text-emerald-300">Low risk</p>
       <button class="btn p w-full mt-4" onclick="calcRun()"><i data-lucide="clipboard-list" class="w-4 h-4"></i>Get storage instructions</button>
     </div>
     ${c.r ? calcRes(c.r) : ''}
@@ -579,16 +1265,20 @@ function calcPanel(){
 function donut(a, b, q){
   const t = a + b + q || 1; let off = 0;
   const seg = (n, col) => { const len = n / t * CD; const x = `<circle r="40" cx="50" cy="50" fill="none" stroke="${col}" stroke-width="14" stroke-dasharray="${len} ${CD}" stroke-dashoffset="${-off}" transform="rotate(-90 50 50)"/>`; off += len; return x; };
-  $('#donut').innerHTML = `<circle r="40" cx="50" cy="50" fill="none" stroke="#e2e8f0" stroke-width="14"/>${seg(a, '#22c55e')}${seg(b, '#f59e0b')}${seg(q, '#ef4444')}<text x="50" y="56" text-anchor="middle" font-size="18" font-weight="800" fill="#0f172a">${a + b + q}</text>`;
-  $('#legend').innerHTML = [['Safe to use', a, 'bg-green-500'], ['Use first', b, 'bg-amber-500'], ['Quarantined', q, 'bg-red-500']].map(([l, n, c]) => `<li class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full ${c}"></span>${l}<b class="ml-auto">${n}</b></li>`).join('');
+  $('#donut').innerHTML = `<circle r="40" cx="50" cy="50" fill="none" stroke="#1e293b" stroke-width="14"/>${seg(a, '#10b981')}${seg(b, '#f59e0b')}${seg(q, '#ef4444')}<text x="50" y="56" text-anchor="middle" font-size="18" font-weight="800" fill="#f8fafc">${a + b + q}</text>`;
+  $('#legend').innerHTML = [['Safe to use', a, 'bg-emerald-400'], ['Use first', b, 'bg-amber-400'], ['Quarantined', q, 'bg-red-400']].map(([l, n, c]) => `<li class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full ${c}"></span>${l}<b class="ml-auto text-white">${n}</b></li>`).join('');
 }
 function renderDash(){
   const a = S.log.filter(e => e.s === 'Safe to use').length, b = S.log.filter(e => e.s === 'Use first').length, q = S.log.filter(e => e.s === 'Discard' || e.s === 'Quarantine').length;
-  const st = [['Vials verified', S.log.length, 'teal', 'clipboard-check'], ['Doses saved (est.)', (a + b) * 10, 'green', 'heart-pulse'], ['Quarantined', q, 'red', 'shield-alert']];
-  $('#stats').innerHTML = st.map(([l, v, c, ic], i) => `<div class="card enter flex items-center gap-4" style="animation-delay:${i * .08}s"><div class="p-3 rounded-2xl bg-${c}-100 text-${c}-700"><i data-lucide="${ic}" class="w-6 h-6"></i></div><div><b data-to="${v}" class="text-3xl font-black text-slate-900">0</b><p class="text-xs text-slate-500 font-semibold">${l}</p></div></div>`).join('');
+  const st = [
+    ['Vials verified', S.log.length, 'bg-teal-500/20 text-teal-300 border-teal-400/30', 'clipboard-check'],
+    ['Doses saved (est.)', (a + b) * 10, 'bg-emerald-500/20 text-emerald-300 border-emerald-400/30', 'heart-pulse'],
+    ['Quarantined', q, 'bg-red-500/20 text-red-300 border-red-400/30', 'shield-alert']
+  ];
+  $('#stats').innerHTML = st.map(([l, v, cls, ic], i) => `<div class="card enter flex items-center gap-4" style="animation-delay:${i * .08}s"><div class="p-3.5 rounded-2xl border ${cls}"><i data-lucide="${ic}" class="w-6 h-6"></i></div><div><b data-to="${v}" class="text-4xl font-black text-white">0</b><p class="text-xs text-slate-400 font-semibold mt-0.5">${l}</p></div></div>`).join('');
   $$('#stats [data-to]').forEach(el => count(el, +el.dataset.to));
   donut(a, b, q);
-  renderFilters(); renderRows(); renderLast(); renderHist(); renderExpiry(); icons();
+  renderFilters(); renderRows(); renderLast(); renderHist(); renderExpiry(); updateLiveHeader(); icons();
 }
 function renderFilters(){ $('#filters').innerHTML = ['All', ...STAT].map(f => `<button class="chip !py-1 !px-3 !text-xs ${S.f === f ? 'on' : ''}" onclick="setF('${f}')">${f}</button>`).join(''); }
 const setF = f => { S.f = f; renderFilters(); renderRows(); icons(); };
@@ -597,8 +1287,8 @@ function renderRows(){
   const rows = S.log.map((e, i) => ({...e, i})).filter(e => (S.f === 'All' || e.s === S.f) && (e.b + ' ' + e.v).toLowerCase().includes(q));
   $('#rows').innerHTML = rows.length ? rows.map((e, j) => {
     const k = e.s === 'Use first' ? 'amber' : e.s === 'Safe to use' ? 'green' : 'red';
-    return `<div class="${j === 0 ? 'enter' : ''} flex items-center justify-between gap-3 py-3 border-b border-slate-100"><div class="min-w-0"><p class="font-bold text-slate-800 truncate">${esc(e.b)}</p><p class="text-xs text-slate-500 truncate">${esc(e.v)} · ${esc(e.m)} · ${e.t}</p></div><div class="flex items-center gap-2 shrink-0"><span class="px-2.5 py-1 rounded-full text-xs font-bold ${K[k].bg}">${e.s}</span><button class="text-slate-400 hover:text-red-600 text-xl leading-none px-1" onclick="delLog(${e.i})" aria-label="Delete">×</button></div></div>`;
-  }).join('') : '<div class="text-center py-10 text-slate-400"><i data-lucide="inbox" class="mx-auto w-10 h-10 float"></i><p class="text-sm mt-2">No batches match. Save one or load the demo.</p></div>';
+    return `<div class="${j === 0 ? 'enter' : ''} flex items-center justify-between gap-3 py-3 border-b border-white/10"><div class="min-w-0"><p class="font-bold text-white truncate">${esc(e.b)}</p><p class="text-xs text-slate-400 truncate">${esc(e.v)} · ${esc(e.m)} · ${e.t}${e.x ? ' · Exp ' + e.x : ''}${e.loc ? ' · ' + esc(e.loc) : ''}</p></div><div class="flex items-center gap-2 shrink-0"><span class="px-2.5 py-1 rounded-full text-xs font-bold ${K[k].bg}">${e.s}</span><button class="text-slate-400 hover:text-red-400 text-xl leading-none px-1" onclick="delLog(${e.i})" aria-label="Delete">×</button></div></div>`;
+  }).join('') : '<div class="text-center py-10 text-slate-400"><i data-lucide="inbox" class="mx-auto w-10 h-10 float text-teal-400/60"></i><p class="text-sm mt-2">No batches match. Save one or load the demo.</p></div>';
   icons();
 }
 function renderLast(){
@@ -607,95 +1297,198 @@ function renderLast(){
   const list = Object.values(seen);
   $('#last').innerHTML = list.length ? list.map(e => {
     const k = e.s === 'Use first' ? 'amber' : e.s === 'Safe to use' ? 'green' : 'red';
-    return `<div class="flex items-center justify-between gap-2 rounded-xl border border-slate-100 p-2.5 text-sm"><div class="min-w-0"><p class="font-bold text-slate-800 truncate">${esc(e.v)}</p><p class="text-xs text-slate-500">${esc(e.b)} · ${e.t}</p></div><span class="px-2.5 py-1 rounded-full text-xs font-bold shrink-0 ${K[k].bg}">${e.s}</span></div>`;
+    return `<div class="flex items-center justify-between gap-2 rounded-xl border border-white/10 bg-slate-950/50 p-2.5 text-sm"><div class="min-w-0"><p class="font-bold text-white truncate">${esc(e.v)}</p><p class="text-xs text-slate-400">${esc(e.b)} · ${e.t}</p></div><span class="px-2.5 py-1 rounded-full text-xs font-bold shrink-0 ${K[k].bg}">${e.s}</span></div>`;
   }).join('') : '<p class="text-sm text-slate-400">No vaccines checked yet.</p>';
 }
 function renderHist(){
-  $('#hist').innerHTML = S.hist.length ? S.hist.map((h, i) => `<div class="${i === 0 ? 'enter' : ''} flex items-start gap-3 py-2 border-b border-slate-100"><span class="mt-0.5 p-1.5 rounded-lg bg-teal-50 text-teal-700"><i data-lucide="${h.icon}" class="w-4 h-4"></i></span><div class="min-w-0 flex-1"><p class="text-sm font-semibold text-slate-800 truncate">${esc(h.title)}</p><p class="text-xs text-slate-500">${esc(h.status)} · ${ago(h.ts)}</p></div></div>`).join('') : '<p class="text-sm text-slate-400 py-6 text-center">Every scan, shake test and calculation you run is logged here automatically.</p>';
+  $('#hist').innerHTML = S.hist.length ? S.hist.map((h, i) => `<div class="${i === 0 ? 'enter' : ''} flex items-start gap-3 py-2 border-b border-white/10"><span class="mt-0.5 p-1.5 rounded-lg bg-teal-500/15 text-teal-300 border border-teal-400/20"><i data-lucide="${h.icon}" class="w-4 h-4"></i></span><div class="min-w-0 flex-1"><p class="text-sm font-semibold text-white truncate">${esc(h.title)}</p><p class="text-xs text-slate-400">${esc(h.status)} · ${ago(h.ts)}</p></div></div>`).join('') : '<p class="text-sm text-slate-400 py-6 text-center">Every scan, shake test, location stamp and calculation is logged here automatically.</p>';
   icons();
 }
 function saveLog(){
   const g = i => $('#' + i).value, s = g('bs');
-  S.log.unshift({b: g('bid').trim() || 'UNLABELLED', v: g('bv'), m: g('bm'), s, x: g('bx'), t: new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'})});
+  const row = {cid: cid(), b: g('bid').trim() || 'UNLABELLED', v: g('bv'), m: g('bm'), s, x: g('bx'), loc: S.loc.name, lat: S.loc.lat, lng: S.loc.lng, t: new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'}), ts: Date.now()};
+  S.log.unshift(row);
   $('#bid').value = '';
-  ev('clipboard-check', 'Saved batch ' + S.log[0].b + ' · ' + S.log[0].v, s);
+  ev('clipboard-check', 'Saved batch ' + row.b + ' · ' + row.v, s);
+  sbEnqueue('triage_batches', 'upsert', {client_id: row.cid, clinic_id: SB.clinic, batch_id: row.b, vaccine: row.v, method: row.m, status: row.s, expiry_date: row.x || null, location_name: row.loc, lat: row.lat, lng: row.lng, logged_time: row.t, created_at: new Date(row.ts).toISOString()});
+  beep(s === 'Discard' || s === 'Quarantine' ? 'alarm' : 'ok');
   toast('Batch saved to triage log', s === 'Discard' || s === 'Quarantine' ? '#b91c1c' : '#15803d');
   renderDash();
 }
-function delLog(i){ S.log.splice(i, 1); save(); renderDash(); }
+function delLog(i){
+  const removed = S.log.splice(i, 1)[0];
+  save(); renderDash();
+  if (removed && removed.cid) sbEnqueue('triage_batches', 'delete', null, {client_id: removed.cid});
+}
 function demo(){
-  S.log = [['DTP-24A17','DTP','Shake test','Quarantine','08:12'],['HEPB-24C02','Hepatitis B','VVM scan','Use first','08:40'],['OPV-24B09','Oral Polio (OPV)','VVM scan','Discard','09:05'],['INS-24D11','Human Insulin','Ice-pack calc','Safe to use','09:31'],['MR-24E04','Lyophilized (MR)','VVM scan','Safe to use','10:02'],['PENTA-24F21','Pentavalent','Shake test','Safe to use','10:20']].map(([b, v, m, s, t]) => ({b, v, m, s, t}));
+  S.log = [['DTP-24A17','DTP','Shake test','Quarantine','08:12'],['HEPB-24C02','Hepatitis B','VVM scan','Use first','08:40'],['OPV-24B09','Oral Polio (OPV)','VVM scan','Discard','09:05'],['INS-24D11','Human Insulin','Ice-pack calc','Safe to use','09:31'],['MR-24E04','Lyophilized (MR)','VVM scan','Safe to use','10:02'],['PENTA-24F21','Pentavalent','Shake test','Safe to use','10:20']].map(([b, v, m, s, t]) => ({cid: cid(), b, v, m, s, t, loc: S.loc.name, lat: S.loc.lat, lng: S.loc.lng, ts: Date.now()}));
   S.f = 'All'; $('#q').value = '';
-  S.fr = [{n: 'PHC Fridge 01', v: 4.8, ts: Date.now() - 7200000}, {n: 'PHC Fridge 01', v: 5.3, ts: Date.now() - 3600000}, {n: 'PHC Fridge 01', v: 9.4, ts: Date.now() - 1200000}];
+  S.fr = [{cid: cid(), n: 'PHC Fridge 01', v: 9.4, ts: Date.now() - 1200000, loc: S.loc.name}, {cid: cid(), n: 'PHC Fridge 01', v: 5.3, ts: Date.now() - 3600000, loc: S.loc.name}, {cid: cid(), n: 'PHC Fridge 01', v: 4.8, ts: Date.now() - 7200000, loc: S.loc.name}];
   S.log.forEach((e, i) => { const d = new Date(); d.setDate(d.getDate() + [5, 12, -3, 40, 25, 60][i]); e.x = d.toISOString().slice(0, 10); });
-  save();
-  renderFridge();
-  renderDash();
-  toast('Emergency demo loaded: 6 batches triaged');
+  save(); renderFridge(); renderTempLoc(); renderDash();
+  if (sb && SB.connected) pushAllToCloud(true);
+  beep('alarm');
+  toast('Emergency demo loaded: 6 batches triaged + excursion flagged', '#b91c1c');
   $('#dash').scrollIntoView({behavior: 'smooth'});
+}
+
+// ---------- Real-time CSV Export & WhatsApp/Share Shift Report ----------
+function dlCSV(filename, rows){
+  const csv = rows.map(r => r.map(x => '"' + String(x ?? '').replace(/"/g, '""') + '"').join(',')).join('\n');
+  const blob = new Blob([csv], {type: 'text/csv;charset=utf-8;'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href = url; a.download = filename; a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+function exportLogCSV(){
+  if (!S.log.length) { toast('No batches to export yet', '#b45309'); return; }
+  const rows = [['Batch ID', 'Vaccine', 'Method', 'Status', 'Expiry Date', 'Location', 'Time Logged'], ...S.log.map(e => [e.b, e.v, e.m, e.s, e.x || '', e.loc || S.loc.name, e.t])];
+  dlCSV('vaxshield-triage-' + new Date().toISOString().slice(0,10) + '.csv', rows);
+  toast('Triage CSV downloaded');
+}
+function exportFridgeCSV(){
+  if (!S.fr.length) { toast('No fridge readings to export yet', '#b45309'); return; }
+  const rows = [['Unit', 'Temp (C)', 'Status', 'Location', 'Timestamp'], ...S.fr.map(p => [p.n, p.v.toFixed(1), p.v >= 2 && p.v <= 8 ? 'In range' : 'OUT OF RANGE', p.loc || S.loc.name, new Date(p.ts).toLocaleString()])];
+  dlCSV('vaxshield-fridge-' + new Date().toISOString().slice(0,10) + '.csv', rows);
+  toast('Fridge log CSV downloaded');
+}
+async function shareHandover(){
+  const okCount = S.log.filter(e => e.s === 'Safe to use' || e.s === 'Use first').length;
+  const badCount = S.log.filter(e => e.s === 'Discard' || e.s === 'Quarantine').length;
+  const f = S.fr[0];
+  const fLine = f ? `${f.n}: ${f.v.toFixed(1)} °C (${f.v >= 2 && f.v <= 8 ? 'OK' : 'EXCURSION'})` : 'No reading logged';
+  const msg = `VaxShield Shift Report (${new Date().toLocaleString()})\n• Location: ${S.loc.name} (${S.loc.lat.toFixed(3)}, ${S.loc.lng.toFixed(3)}) · Outside ${Number(S.loc.amb).toFixed(1)}°C\n• Batches verified: ${S.log.length} (${okCount} usable, ${badCount} quarantine/discard)\n• Latest fridge: ${fLine}`;
+  try { if (navigator.share) { await navigator.share({title: 'VaxShield Shift Report', text: msg}); return; } } catch (e) {}
+  try { await navigator.clipboard.writeText(msg); toast('Shift report copied — ready to paste in WhatsApp/SMS'); }
+  catch (e) { toast('Shift report ready'); }
+}
+
+// ---------- Live Fridge Telemetry & Excursion Engine ----------
+function recordTempValue(v, name){
+  const ok = v >= 2 && v <= 8;
+  const rd = {cid: cid(), n: name, v, ts: Date.now(), loc: S.loc.name, lat: S.loc.lat, lng: S.loc.lng};
+  S.fr.unshift(rd); S.fr = S.fr.slice(0, 200);
+  ev('thermometer', `${name} (${S.loc.name}) · ${v.toFixed(1)} °C`, ok ? 'In range' : 'Out of range');
+  sbEnqueue('fridge_readings', 'upsert', {client_id: rd.cid, clinic_id: SB.clinic, unit_name: rd.n, temp_c: rd.v, location_name: rd.loc, lat: rd.lat, lng: rd.lng, created_at: new Date(rd.ts).toISOString()});
+  if (ok) { beep('ok'); toast(`${name}: ${v.toFixed(1)} °C (in 2–8 °C range)`, '#15803d'); }
+  else {
+    beep('alarm');
+    toast(`EXCURSION: ${name} at ${v.toFixed(1)} °C — move stock now!`, '#b91c1c');
+    pushNotif('VaxShield Cold-Chain Alert', `${name} at ${S.loc.name} read ${v.toFixed(1)} °C (outside 2–8 °C).`);
+  }
+  renderFridge(); renderTempLoc();
+}
+function addTemp(){
+  const v = parseFloat($('#ftemp').value);
+  if (isNaN(v)) { toast('Enter a temperature first', '#b91c1c'); return; }
+  $('#ftemp').value = '';
+  recordTempValue(v, $('#fname').value);
+}
+function quickTemp(val){ recordTempValue(val, $('#fname').value); }
+function spikeTemp(){ recordTempValue(9.6, $('#fname').value); }
+function toggleStream(){
+  const on = $('#streamtoggle').checked;
+  if (on) {
+    toast('Live sensor demo stream started (every 4s)');
+    streamIv = setInterval(() => {
+      const prev = S.fr[0] ? S.fr[0].v : 5.0;
+      const next = Math.max(0.5, Math.min(11, +(prev + (Math.random() - 0.48) * 1.1).toFixed(1)));
+      recordTempValue(next, $('#fname').value);
+    }, 4000);
+  } else {
+    clearInterval(streamIv); streamIv = null; toast('Live sensor stream paused');
+  }
+}
+
+function renderFridge(){
+  const last = S.fr[0], inR = p => p.v >= 2 && p.v <= 8;
+  $('#fbanner').innerHTML = last ? (inR(last)
+    ? `<div class='rounded-xl bg-emerald-500/15 border border-emerald-400/35 text-emerald-200 p-3 text-sm font-bold flex items-center justify-between'><span>Latest: ${last.v.toFixed(1)} °C · in 2–8 °C range</span><span class="dot"></span></div>`
+    : `<div class='enter rounded-xl bg-red-500/20 border border-red-400/50 text-red-100 p-3 text-sm font-bold flex items-start gap-2'><span class="dot dot-red mt-1 shrink-0"></span><span>Latest: ${last.v.toFixed(1)} °C · OUT OF RANGE. Move vials to a backup fridge and check the batch.</span></div>`)
+    : `<div class='rounded-xl bg-white/5 border border-white/10 text-slate-300 p-3 text-xs'>Log a reading or tap a preset below to start live monitoring.</div>`;
+
+  const pts = S.fr.slice(0, 12).reverse(), W = 600, H = 200;
+  const Y = v => H - 16 - ((v + 2) / 16) * (H - 32), X = i => 20 + i * (W - 40) / Math.max(1, pts.length - 1);
+  $('#fchart').innerHTML = pts.length ? `<svg viewBox='0 0 ${W} ${H}' class='w-full h-auto'>
+    <rect x='0' y='${Y(8)}' width='${W}' height='${Y(2) - Y(8)}' fill='#2dd4bf' fill-opacity='.14'/>
+    <line x1='0' x2='${W}' y1='${Y(8)}' y2='${Y(8)}' stroke='#2dd4bf' stroke-opacity='.35' stroke-dasharray='4 4'/>
+    <line x1='0' x2='${W}' y1='${Y(2)}' y2='${Y(2)}' stroke='#2dd4bf' stroke-opacity='.35' stroke-dasharray='4 4'/>
+    <line x1='0' x2='${W}' y1='${Y(0)}' y2='${Y(0)}' stroke='#f87171' stroke-dasharray='6 6' stroke-opacity='.6'/>
+    <text x='8' y='${Y(0) - 6}' font-size='11' fill='#fca5a5'>0 °C freeze</text>
+    ${pts.length > 1 ? `<polyline points='${pts.map((p, i) => X(i).toFixed(1) + ',' + Y(p.v).toFixed(1)).join(' ')}' fill='none' stroke='#2dd4bf' stroke-width='3' stroke-linejoin='round' pathLength='1' class='draw'/>` : ''}
+    ${pts.map((p, i) => `<circle cx='${X(i)}' cy='${Y(p.v)}' r='5' fill='${inR(p) ? '#2dd4bf' : '#f87171'}'/>`).join('')}
+  </svg>` : `<p class='text-sm text-slate-400 py-10 text-center'>No readings yet. Record the first one.</p>`;
+
+  $('#flist').innerHTML = S.fr.slice(0, 8).map(p => `<div class='flex justify-between gap-2 text-sm py-2'><span class='text-slate-200 truncate'>${esc(p.n)}${p.loc ? ' · ' + esc(p.loc) : ''}</span><span class='font-bold shrink-0 ${inR(p) ? 'text-teal-300' : 'text-red-400'}'>${p.v.toFixed(1)} °C</span><span class='text-xs text-slate-400 shrink-0'>${ago(p.ts)}</span></div>`).join('');
+  updateLiveHeader();
+  icons();
 }
 
 // ---------- Language (English / हिन्दी / मराठी) ----------
 let L = 0, qd = 0;
 const LANGS = ['English', 'हिन्दी', 'मराठी'];
 const E = {
+'Temp & Location':['तापमान और स्थान','तापमान आणि स्थान'],
 'Triage tools':['जाँच उपकरण','तपासणी साधने'],
+'Live cold-chain':['लाइव कोल्ड-चेन','थेट कोल्ड-चेन'],
 'Dashboard':['डैशबोर्ड','डॅशबोर्ड'],
 'How it works':['यह कैसे काम करता है','हे कसे काम करते'],
 'Demo':['डेमो','डेमो'],
+'Alerts':['अलर्ट','अलर्ट'],
+'Share shift report':['शिफ्ट रिपोर्ट साझा करें','शिफ्ट अहवाल शेअर करा'],
 'still safe?':['अब भी सुरक्षित है?','अजूनही सुरक्षित आहे?'],
 'Zero hardware · Built for ASHA & PHC teams':['ज़ीरो हार्डवेयर · ASHA और PHC टीमों के लिए','झिरो हार्डवेअर · ASHA आणि PHC टीमसाठी'],
-'Start a triage':['जाँच शुरू करें','तपासणी सुरू करा'],
+'Start live triage':['लाइव जाँच शुरू करें','थेट तपासणी सुरू करा'],
 'Emergency demo':['आपातकालीन डेमो','आपत्कालीन डेमो'],
+'Detect GPS':['GPS खोजें','GPS शोधा'],
+'Live GPS track':['लाइव GPS ट्रैक','थेट GPS ट्रॅक'],
+'Refresh weather':['मौसम ताज़ा करें','हवामान ताजे करा'],
+'Active cold-chain location':['सक्रिय कोल्ड-चेन स्थान','सक्रिय कोल्ड-चेन स्थान'],
+'Stamp temp + location checkpoint':['तापमान + स्थान चेकपॉइंट सहेजें','तापमान + स्थान चेकपॉइंट जतन करा'],
 'sensors needed':['सेंसर की ज़रूरत नहीं','सेन्सरची गरज नाही'],
 'VVM stages read':['VVM चरण पढ़े गए','VVM टप्पे वाचले'],
 'checks in one app':['एक ऐप में जाँचें','एका अॅपमध्ये तपासण्या'],
-'DEMO · PHC clinic fridge':['डेमो · PHC क्लिनिक फ्रिज','डेमो · PHC क्लिनिक फ्रिज'],
-'Current':['वर्तमान','सध्या'],
-'Excursions':['विचलन','विचलन'],
-'Status':['स्थिति','स्थिती'],
-'Shake test passed':['शेक टेस्ट पास','शेक टेस्ट पास'],
 'TRIAGE TOOLS':['जाँच उपकरण','तपासणी साधने'],
 'Check a vial in three ways':['शीशी की तीन तरीकों से जाँच करें','कुपीची तीन पद्धतींनी तपासणी करा'],
 'VVM Scanner':['VVM स्कैनर','VVM स्कॅनर'],
 'Shake Test':['शेक टेस्ट','शेक टेस्ट'],
 'Ice-Pack Calc':['आइस-पैक कैलक','आइस-पॅक कॅल्क'],
-'Scan vial':['शीशी स्कैन करें','कुपी स्कॅन करा'],
-'Scanning…':['स्कैन हो रहा है…','स्कॅन होत आहे…'],
-'Upload photo':['फ़ोटो अपलोड करें','फोटो अपलोड करा'],
-'ANALYSING':['विश्लेषण हो रहा है','विश्लेषण सुरू'],
+'Live camera':['लाइव कैमरा','थेट कॅमेरा'],
+'Photo check':['फ़ोटो जाँच','फोटो तपासणी'],
+'Capture & Read':['कैप्चर करें और पढ़ें','कॅप्चर करा आणि वाचा'],
+'Stop camera':['कैमरा बंद करें','कॅमेरा थांबवा'],
+'Run simulated demo scan':['सिम्युलेटेड डेमो स्कैन चलाएँ','सिम्युलेटेड डेमो स्कॅन चालवा'],
 'Choose a VVM stage':['VVM चरण चुनें','VVM टप्पा निवडा'],
 'SAFE TO USE':['उपयोग सुरक्षित','वापरणे सुरक्षित'],
 'USE FIRST':['पहले उपयोग करें','आधी वापरा'],
 'DISCARD IMMEDIATELY':['तुरंत नष्ट करें','त्वरित नष्ट करा'],
-'Model confidence':['मॉडल का विश्वास','मॉडेलची विश्वासार्हता'],
 'WHO shake protocol':['WHO शेक प्रोटोकॉल','WHO शेक प्रोटोकॉल'],
 'Start timer':['टाइमर शुरू करें','टायमर सुरू करा'],
 'Pause':['रोकें','थांबवा'],
 'Jump 10 min':['10 मिनट आगे','10 मिनिटे पुढे'],
 'Reset':['रीसेट','रीसेट'],
-'Control':['कंट्रोल','कंट्रोल'],
-'Test':['टेस्ट','टेस्ट'],
 'Get Pass / Discard decision':['पास / नष्ट करने का निर्णय','पास / नष्ट करण्याचा निर्णय'],
-'Stays cloudy and uniform, settles slowly':['धुंधला और एकसमान रहता है, धीरे बैठता है','ढगाळ आणि एकसारखे राहते, हळूहळू खाली बसते'],
-'Clumps and settles fast, like the Control':['गुच्छे बनकर जल्दी बैठता है, कंट्रोल जैसा','गुठळ्या होऊन लवकर खाली बसते, Control सारखे'],
 'Get storage instructions':['भंडारण निर्देश पाएँ','साठवणूक सूचना मिळवा'],
 'Biologic':['जैविक उत्पाद','जैविक उत्पादन'],
 'Ice packs':['आइस पैक','आइस पॅक'],
 'Conditioned':['कंडीशन्ड','कंडिशन्ड'],
 'Frozen':['जमे हुए','गोठवलेले'],
 'Predicted vial temperature':['अनुमानित शीशी तापमान','अंदाजित कुपी तापमान'],
-'Green band = 2–8 °C window':['हरा बैंड = 2–8 °C सीमा','हिरवा पट्टा = 2–8 °C मर्यादा'],
 'Low risk':['कम जोखिम','कमी धोका'],
 'Moderate risk':['मध्यम जोखिम','मध्यम धोका'],
 'High risk':['अधिक जोखिम','जास्त धोका'],
+'Live fridge & carrier monitor':['लाइव फ्रिज और कैरियर मॉनिटर','थेट फ्रिज आणि कॅरियर मॉनिटर'],
+'Live sensor stream (demo)':['लाइव सेंसर स्ट्रीम (डेमो)','थेट सेन्सर स्ट्रीम (डेमो)'],
+'Test excursion alert':['विचलन अलर्ट जाँचें','विचलन अलर्ट तपासा'],
+'Export CSV':['CSV निर्यात करें','CSV निर्यात करा'],
+'Shift summary':['शिफ्ट सारांश','शिफ्ट सारांश'],
+'Print':['प्रिंट','प्रिंट'],
 'Save a checked batch':['जाँची गई बैच सहेजें','तपासलेली बॅच जतन करा'],
 'Save to log':['लॉग में सहेजें','लॉगमध्ये जतन करा'],
 'Load emergency demo':['आपातकालीन डेमो लोड करें','आपत्कालीन डेमो लोड करा'],
 'Activity timeline':['गतिविधि समयरेखा','क्रियाकलाप टाइमलाइन'],
 'Clear':['साफ़ करें','साफ करा'],
 'Last checked per vaccine':['प्रति टीका अंतिम जाँच','प्रत्येक लसीची शेवटची तपासणी'],
-'Most recent batch status for each vaccine':['हर टीके की ताज़ा बैच स्थिति','प्रत्येक लसीची ताजी बॅच स्थिती'],
 'Live triage log':['लाइव जाँच लॉग','थेट तपासणी लॉग'],
 'IMPACT DASHBOARD':['प्रभाव डैशबोर्ड','परिणाम डॅशबोर्ड'],
 'Vials verified':['सत्यापित शीशियाँ','पडताळलेल्या कुपी'],
@@ -712,37 +1505,21 @@ const E = {
 '2 · Check':['2 · जाँचें','2 · तपासा'],
 '3 · Act':['3 · कार्य करें','3 · कृती करा'],
 'Read aloud':['ज़ोर से पढ़ें','मोठ्याने वाचा'],
+'Log result':['लॉग में दर्ज करें','लॉगमध्ये नोंदवा'],
 'Scan batch QR':['बैच QR स्कैन करें','बॅच QR स्कॅन करा'],
-'COLD CHAIN':['कोल्ड चेन','कोल्ड चेन'],
-'Fridge temperature log':['फ्रिज तापमान लॉग','फ्रिज तापमान लॉग'],
-'Record reading':['रीडिंग दर्ज करें','रीडिंग नोंदवा'],
-'Fridge log':['फ्रिज लॉग','फ्रिज लॉग']
+'My insulin':['मेरा इंसुलिन','माझे इन्सुलिन']
 };
 const P = {
-'VaxShield checks heat and freeze damage in vaccines and insulin in seconds. No IoT sensors and no new hardware: just a phone and the vial in front of you.':['VaxShield सेकंडों में टीकों और इंसुलिन में गर्मी और जमने से होने वाले नुकसान की जाँच करता है। कोई IoT सेंसर या नया हार्डवेयर नहीं चाहिए: बस एक फ़ोन और आपके सामने की शीशी।','VaxShield लसी आणि इन्सुलिनमधील उष्णता व गोठण्यामुळे होणारे नुकसान सेकंदात तपासते. IoT सेन्सर किंवा नवीन हार्डवेअरची गरज नाही: फक्त एक फोन आणि समोरची कुपी.'],
+'VaxShield checks heat and freeze damage in vaccines and insulin in seconds—with live camera VVM sampling, GPS temperature-zone tracking, and real-time excursion alerts.':['VaxShield सेकंडों में टीकों और इंसुलिन में गर्मी और जमने से होने वाले नुकसान की जाँच करता है—लाइव कैमरा VVM सैंपलिंग, GPS तापमान-ज़ोन ट्रैकिंग और रियल-टाइम अलर्ट के साथ।','VaxShield लसी आणि इन्सुलिनमधील उष्णता व गोठण्यामुळे होणारे नुकसान सेकंदात तपासते—थेट कॅमेरा VVM सॅम्पलिंग, GPS तापमान-झोन ट्रॅकिंग आणि रिअल-टाइम अलर्टसह.'],
 'Is this vaccine':['क्या यह टीका','ही लस'],
-'Simulated read for the demo. A production VVM reader needs a trained vision model.':['डेमो के लिए यह पठन सिम्युलेटेड है। असली VVM रीडर को प्रशिक्षित विज़न मॉडल चाहिए।','डेमोसाठी हे वाचन सिम्युलेटेड आहे. खऱ्या VVM रीडरला प्रशिक्षित व्हिजन मॉडेल लागते.'],
+'Temperature &':['तापमान और','तापमान आणि'],
+'location command':['स्थान कमांड','स्थान कमांड'],
 'Stage ':['चरण ','टप्पा '],
-'detected':['का पता चला','आढळला'],
-'confidence':['विश्वास','विश्वासार्हता'],
 'Step ':['चरण ','टप्पा '],
 ' of 5':[' / 5',' / 5'],
-'Back':['वापस','मागे'],
-'Next':['आगे','पुढे'],
 'VVM STAGE':['VVM चरण','VVM टप्पा'],
-'VVM scan':['VVM स्कैन','VVM स्कॅन'],
-'Ice-pack check':['आइस-पैक जाँच','आइस-पॅक तपासणी'],
-'Shake test':['शेक टेस्ट','शेक टेस्ट'],
-'Saved batch':['बैच सहेजा गया','बॅच जतन केली'],
-'Batch saved to triage log':['बैच जाँच लॉग में सहेजी गई','बॅच तपासणी लॉगमध्ये जतन केली'],
-'Test vial passes the freeze check':['टेस्ट शीशी फ़्रीज़ जाँच में पास','Test कुपी गोठण तपासणीत पास'],
-'Freeze damage suspected: quarantine the batch':['जमने से नुकसान की आशंका: बैच अलग करें','गोठण्यामुळे नुकसानाचा संशय: बॅच वेगळी करा'],
-'Emergency demo loaded: 6 batches triaged':['आपातकालीन डेमो लोड: 6 बैच जाँचे गए','आपत्कालीन डेमो लोड: 6 बॅच तपासल्या'],
 'Transit time':['परिवहन समय','वाहतूक वेळ'],
-'Outside temperature':['बाहरी तापमान','बाहेरील तापमान']
-};
-const PH = {'Batch ID, e.g. DTP-24A17':['बैच ID, जैसे DTP-24A17','बॅच ID, उदा. DTP-24A17'], 'Search batches':['बैच खोजें','बॅच शोधा']};
-Object.assign(P, {
+'Outside temperature':['बाहरी तापमान','बाहेरील तापमान'],
 'Label two vials: Control (intentionally frozen reference) and Test (suspect). Same vaccine and batch.': ['दो शीशियों पर लेबल लगाएँ: Control (जानबूझकर जमाई गई संदर्भ शीशी) और Test (संदिग्ध शीशी)। वैक्सीन और बैच एक ही हो।', 'दोन कुपींना लेबल लावा: Control (मुद्दाम गोठवलेली संदर्भ कुपी) आणि Test (संशयास्पद कुपी). लस आणि बॅच एकच असावी.'],
 'Shake both vials vigorously for 30 seconds to make the suspension uniform.': ['घोल एकसमान बनाने के लिए दोनों शीशियों को 30 सेकंड तक ज़ोर से हिलाएँ।', 'घोल एकसारखा होण्यासाठी दोन्ही कुपी 30 सेकंद जोरात हलवा.'],
 'Stand both vials upright and start the 30-minute sedimentation timer.': ['दोनों शीशियों को सीधा रखें और 30 मिनट का अवसादन टाइमर शुरू करें।', 'दोन्ही कुपी सरळ ठेवा आणि 30 मिनिटांचा सेडिमेंटेशन टायमर सुरू करा.'],
@@ -751,18 +1528,9 @@ Object.assign(P, {
 'The inner square is lighter than the outer circle. Cumulative heat exposure is low, so antigen should be intact. Use normally, first-expired first-out.': ['भीतरी वर्ग बाहरी वृत्त से हल्का है। संचित गर्मी का संपर्क कम है, इसलिए एंटीजन सुरक्षित होना चाहिए। सामान्य रूप से उपयोग करें: पहले समाप्त होने वाला पहले।', 'आतला चौरस बाहेरील वर्तुळापेक्षा फिकट आहे. एकत्रित उष्णतेचा संपर्क कमी आहे, त्यामुळे अँटिजेन सुरक्षित असावे. नेहमीप्रमाणे वापरा: आधी कालबाह्य होणारी आधी.'],
 'The inner square has darkened toward the reference circle. Heat is accumulating and antigen proteins are beginning to unfold. Use this vial before stage 1 stock.': ['भीतरी वर्ग संदर्भ वृत्त की ओर गहरा हो गया है। गर्मी जमा हो रही है और एंटीजन प्रोटीन खुलने लगे हैं। इस शीशी को स्टेज 1 के स्टॉक से पहले उपयोग करें।', 'आतला चौरस संदर्भ वर्तुळाकडे गडद झाला आहे. उष्णता साठत आहे आणि अँटिजेन प्रथिने उलगडू लागली आहेत. ही कुपी टप्पा 1 च्या साठ्यापूर्वी वापरा.'],
 'The inner square matches the circle, which is the discard point. Heat-driven protein denaturation and loss of potency are irreversible. Quarantine the vial.': ['भीतरी वर्ग वृत्त के समान हो गया है, यही नष्ट करने का बिंदु है। गर्मी से प्रोटीन का विकृतिकरण और शक्ति की हानि अपरिवर्तनीय है। शीशी को अलग रखें।', 'आतला चौरस वर्तुळाशी जुळतो, हाच नष्ट करण्याचा बिंदू आहे. उष्णतेमुळे प्रथिनांचे विकृतीकरण आणि सामर्थ्य गमावणे अपरिवर्तनीय आहे. कुपी वेगळी ठेवा.'],
-'The inner square is darker than the circle. Prolonged heat has denatured the antigen and may have damaged the aluminium adjuvant. Do not administer.': ['भीतरी वर्ग वृत्त से गहरा है। लंबे समय तक गर्मी से एंटीजन विकृत हो चुका है और एल्युमिनियम एडजुवेंट को भी नुकसान हो सकता है। इसे न लगाएँ।', 'आतला चौरस वर्तुळापेक्षा गडद आहे. दीर्घकाळ उष्णतेमुळे अँटिजेन विकृत झाले आहे आणि अॅल्युमिनियम अॅडजुव्हंटलाही हानी झाली असू शकते. ती देऊ नका.'],
-'Apply the discard point printed on your programme\'s VVM label. Reaction rate rises with temperature (Arrhenius-type kinetics), so time above 8 °C costs more than time at 2 °C.': ['आपके कार्यक्रम के VVM लेबल पर छपे नष्ट करने के बिंदु को लागू करें। तापमान के साथ प्रतिक्रिया दर बढ़ती है (Arrhenius प्रकार की गतिकी), इसलिए 8 °C से ऊपर बिताया समय 2 °C पर बिताए समय से अधिक नुकसान करता है।', 'तुमच्या कार्यक्रमाच्या VVM लेबलवर छापलेला नष्ट करण्याचा बिंदू लागू करा. तापमानानुसार अभिक्रियेचा वेग वाढतो (Arrhenius प्रकारची गतिकी), त्यामुळे 8 °C वरचा वेळ 2 °C वरच्या वेळेपेक्षा जास्त नुकसान करतो.'],
-'The Test vial clumps and settles like the frozen Control. The aluminium adjuvant has aggregated irreversibly. Quarantine the batch and report it.': ['Test शीशी गुच्छे बनाकर जमी हुई Control की तरह बैठती है। एल्युमिनियम एडजुवेंट अपरिवर्तनीय रूप से एकत्र हो गया है। बैच को अलग रखें और रिपोर्ट करें।', 'Test कुपी गुठळ्या करून गोठवलेल्या Control सारखी खाली बसते. अॅल्युमिनियम अॅडजुव्हंट अपरिवर्तनीयरीत्या एकत्र झाले आहे. बॅच वेगळी ठेवा आणि नोंदवा.'],
-'The Test vial stays uniformly suspended and settles slowly, like an unfrozen vial. Check the label, then record the batch.': ['Test शीशी एकसमान घुली रहती है और बिना जमी शीशी की तरह धीरे बैठती है। लेबल जाँचें, फिर बैच दर्ज करें।', 'Test कुपी एकसारखी निलंबित राहते आणि न गोठवलेल्या कुपीप्रमाणे हळूहळू खाली बसते. लेबल तपासा, मग बॅच नोंदवा.'],
-'Read the VVM stage or follow the shake-test steps. The app guides each step.': ['VVM चरण पढ़ें या शेक-टेस्ट के चरणों का पालन करें। ऐप हर चरण में मार्गदर्शन करता है।', 'VVM टप्पा वाचा किंवा शेक-टेस्टचे टप्पे पाळा. अॅप प्रत्येक टप्प्यात मार्गदर्शन करते.'],
-'Apply WHO 2–8 °C rules and freeze-damage thresholds to the reading and the transit conditions.': ['रीडिंग और परिवहन स्थितियों पर WHO 2–8 °C नियम और जमने से नुकसान की सीमाएँ लागू करें।', 'वाचन आणि वाहतूक परिस्थितीवर WHO 2–8 °C नियम आणि गोठण्यामुळे नुकसानाची मर्यादा लागू करा.'],
-'Use, prioritise or quarantine the batch, then log it so the dashboard shows the impact.': ['बैच का उपयोग करें, प्राथमिकता दें या अलग रखें, फिर उसे लॉग करें ताकि डैशबोर्ड पर असर दिखे।', 'बॅच वापरा, प्राधान्य द्या किंवा वेगळी करा, मग ती नोंदवा म्हणजे डॅशबोर्डवर परिणाम दिसेल.'],
-'For informational purposes only. For medical advice or diagnosis, consult a professional. AI responses may include mistakes.': ['केवल सूचना के उद्देश्य से। चिकित्सीय सलाह या निदान के लिए किसी विशेषज्ञ से परामर्श लें। AI के उत्तरों में गलतियाँ हो सकती हैं।', 'केवळ माहितीसाठी. वैद्यकीय सल्ला किंवा निदानासाठी तज्ञांचा सल्ला घ्या. AI च्या उत्तरांमध्ये चुका असू शकतात.'],
-'Keep vials in the coolest part of the box, away from the lid and sunlight. Check the box every 30 minutes.': ['शीशियों को बॉक्स के सबसे ठंडे हिस्से में, ढक्कन और धूप से दूर रखें। हर 30 मिनट में बॉक्स जाँचें।', 'कुपी बॉक्सच्या सर्वात थंड भागात, झाकण आणि उन्हापासून दूर ठेवा. दर 30 मिनिटांनी बॉक्स तपासा.'],
-'Swap in fresh conditioned packs at the next stop or shorten transit. Run a VVM check on any vial that was out of range.': ['अगले पड़ाव पर ताज़े कंडीशन्ड पैक लगाएँ या परिवहन छोटा करें। जिस शीशी का तापमान सीमा से बाहर गया हो, उसकी VVM जाँच करें।', 'पुढच्या थांब्यावर ताजे कंडिशन्ड पॅक बदला किंवा वाहतूक कमी करा. मर्यादेबाहेर गेलेल्या कुपींची VVM तपासणी करा.'],
-'Unconditioned packs can freeze vials on contact, which is irreversible for this product. Condition packs first: wait until the surface is wet and no ice is felt, and wrap them in cloth.': ['बिना कंडीशन किए पैक सीधे संपर्क में शीशियों को जमा सकते हैं, और यह उत्पाद के लिए अपरिवर्तनीय है। पहले पैक कंडीशन करें: सतह गीली हो जाए और बर्फ़ महसूस न हो, तब तक रुकें, फिर कपड़े में लपेटें।', 'कंडिशन न केलेले पॅक थेट संपर्कात कुपी गोठवू शकतात, आणि हे उत्पादनासाठी अपरिवर्तनीय आहे. आधी पॅक कंडिशन करा: पृष्ठभाग ओला होऊन बर्फ जाणवेनासा होईपर्यंत थांबा, मग कापडात गुंडाळा.']
-});
+'The inner square is darker than the circle. Prolonged heat has denatured the antigen and may have damaged the aluminium adjuvant. Do not administer.': ['भीतरी वर्ग वृत्त से गहरा है। लंबे समय तक गर्मी से एंटीजन विकृत हो चुका है और एल्युमिनियम एडजुवेंट को भी नुकसान हो सकता है। इसे न लगाएँ।', 'आतला चौरस वर्तुळापेक्षा गडद आहे. दीर्घकाळ उष्णतेमुळे अँटिजेन विकृत झाले आहे आणि अॅल्युमिनियम अॅडजुव्हंटलाही हानी झाली असू शकते. ती देऊ नका.']
+};
+const PH = {'Batch ID, e.g. DTP-24A17':['बैच ID, जैसे DTP-24A17','बॅच ID, उदा. DTP-24A17'], 'Search batches':['बैच खोजें','बॅच शोधा']};
 const PK = Object.keys(P).sort((a, b) => b.length - a.length);
 function xl(){
   const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {acceptNode: n => /SCRIPT|STYLE/.test(n.parentNode.nodeName) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT});
@@ -784,7 +1552,7 @@ function applyLang(){ xl(); const b = $('#lang'); if (b) b.textContent = LANGS[L
 function setupLang(){ try { L = +(localStorage.getItem('vaxshield-lang') || 0) || 0; } catch (e) {} applyLang(); }
 function cycleLang(){ L = (L + 1) % 3; try { localStorage.setItem('vaxshield-lang', L); } catch (e) {} applyLang(); }
 
-// ---------- Voice, QR scan, fridge log ----------
+// ---------- Voice & QR scan ----------
 let qr = null;
 const VL = ['en-IN', 'hi-IN', 'mr-IN'];
 function speak(t){ try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = VL[L]; u.rate = .95; speechSynthesis.speak(u); } catch (e) { toast('Voice is not available on this device', '#b91c1c'); } }
@@ -792,36 +1560,10 @@ async function scanQR(){
   $('#qrbox').style.display = 'flex';
   try {
     qr = new Html5Qrcode('qr-reader');
-    await qr.start({facingMode: 'environment'}, {fps: 10, qrbox: 230}, text => { const id = text.trim().slice(0, 40); $('#bid').value = id; stopQR(); toast('Batch read: ' + id, '#15803d'); }, () => {});
+    await qr.start({facingMode: 'environment'}, {fps: 10, qrbox: 230}, text => { const id = text.trim().slice(0, 40); $('#bid').value = id; stopQR(); beep('ok'); toast('Batch read: ' + id, '#15803d'); }, () => {});
   } catch (e) { await stopQR(); $('#bid').value = 'DTP-24A17'; toast('Camera not available here. Demo batch filled in.', '#b45309'); }
 }
 async function stopQR(){ try { if (qr) await qr.stop(); } catch (e) {} qr = null; $('#qrbox').style.display = 'none'; }
-function addTemp(){
-  const v = parseFloat($('#ftemp').value);
-  if (isNaN(v)) { toast('Enter a temperature first', '#b91c1c'); return; }
-  const n = $('#fname').value, ok = v >= 2 && v <= 8;
-  S.fr.unshift({n, v, ts: Date.now()}); S.fr = S.fr.slice(0, 200);
-  $('#ftemp').value = '';
-  ev('thermometer', n + ' · ' + v.toFixed(1) + ' °C', ok ? 'In range' : 'Out of range');
-  toast(ok ? 'Reading in range (2–8 °C)' : 'Out of range: check the fridge now', ok ? '#15803d' : '#b91c1c');
-  renderFridge();
-}
-function renderFridge(){
-  const last = S.fr[0], inR = p => p.v >= 2 && p.v <= 8;
-  $('#fbanner').innerHTML = last ? (inR(last)
-    ? `<div class='rounded-xl bg-green-50 text-green-800 p-3 text-sm font-bold'>Latest: ${last.v.toFixed(1)} °C · in range</div>`
-    : `<div class='enter rounded-xl bg-red-50 text-red-700 p-3 text-sm font-bold'>Latest: ${last.v.toFixed(1)} °C · OUT OF RANGE. Move vials to a backup fridge and check the batch.</div>`) : '';
-  const pts = S.fr.slice(0, 12).reverse(), W = 600, H = 200;
-  const Y = v => H - 16 - ((v + 2) / 16) * (H - 32), X = i => 20 + i * (W - 40) / Math.max(1, pts.length - 1);
-  $('#fchart').innerHTML = pts.length ? `<svg viewBox='0 0 ${W} ${H}' class='w-full h-auto'>
-    <rect x='0' y='${Y(8)}' width='${W}' height='${Y(2) - Y(8)}' fill='#22c55e' fill-opacity='.15'/>
-    <line x1='0' x2='${W}' y1='${Y(0)}' y2='${Y(0)}' stroke='#ef4444' stroke-dasharray='6 6' stroke-opacity='.5'/>
-    ${pts.length > 1 ? `<polyline points='${pts.map((p, i) => X(i).toFixed(1) + ',' + Y(p.v).toFixed(1)).join(' ')}' fill='none' stroke='#0d9488' stroke-width='3' stroke-linejoin='round' pathLength='1' class='draw'/>` : ''}
-    ${pts.map((p, i) => `<circle cx='${X(i)}' cy='${Y(p.v)}' r='5' fill='${inR(p) ? '#0d9488' : '#ef4444'}'/>`).join('')}
-  </svg>` : `<p class='text-sm text-slate-400 py-10 text-center'>No readings yet. Record the first one.</p>`;
-  $('#flist').innerHTML = S.fr.slice(0, 8).map(p => `<div class='flex justify-between text-sm py-1.5 border-b border-slate-100'><span>${esc(p.n)}</span><span class='font-bold ${inR(p) ? 'text-green-700' : 'text-red-600'}'>${p.v.toFixed(1)} °C</span><span class='text-xs text-slate-400'>${ago(p.ts)}</span></div>`).join('');
-  icons();
-}
 
 // ---------- Expiry and insulin ----------
 const INS_DAYS = 28;
@@ -831,8 +1573,8 @@ function renderExpiry(){
   $('#expl').innerHTML = items.length ? items.map(e => {
     const k = e.d <= 7 ? 'red' : e.d <= 14 ? 'amber' : 'green';
     const t = e.d < 0 ? 'Expired: do not use' : e.d === 0 ? 'Expires today' : e.d + ' days left';
-    return `<div class='card enter border-l-8 ${K[k].bd}'><p class='text-xs font-bold text-slate-500'>${esc(e.v)}</p><p class='font-black text-slate-900 text-lg truncate'>${esc(e.b)}</p><span class='inline-block mt-2 px-2.5 py-1 rounded-full text-xs font-bold ${K[k].bg}'>${t}</span></div>`;
-  }).join('') : `<div class='card md:col-span-2 lg:col-span-3 text-center text-sm text-slate-500 py-8'>No batches expire in the next 30 days. Add an expiry date when you save a batch.</div>`;
+    return `<div class='card enter border-l-8 ${K[k].bd}'><p class='text-xs font-bold text-slate-400'>${esc(e.v)}</p><p class='font-black text-white text-lg truncate'>${esc(e.b)}</p><span class='inline-block mt-2 px-2.5 py-1 rounded-full text-xs font-bold ${K[k].bg}'>${t}</span></div>`;
+  }).join('') : `<div class='card md:col-span-2 lg:col-span-3 text-center text-sm text-slate-400 py-8'>No batches expire in the next 30 days. Add an expiry date when you save a batch.</div>`;
   icons();
 }
 function openIns(){
@@ -840,18 +1582,24 @@ function openIns(){
   if (!v) { toast('Pick the date you opened the vial', '#b91c1c'); return; }
   S.ins = {...(S.ins || {}), opened: v};
   ev('droplet', 'Insulin vial opened', 'In use');
+  sbEnqueue('insulin_logs', 'upsert', {clinic_id: SB.clinic, opened_date: S.ins.opened || null, frozen: S.ins.frozen ?? null, updated_at: new Date().toISOString()});
   renderIns();
 }
-function frz(f){ S.ins = {...(S.ins || {}), frozen: f}; save(); renderIns(); }
+function frz(f){
+  S.ins = {...(S.ins || {}), frozen: f};
+  save();
+  sbEnqueue('insulin_logs', 'upsert', {clinic_id: SB.clinic, opened_date: S.ins.opened || null, frozen: S.ins.frozen ?? null, updated_at: new Date().toISOString()});
+  renderIns();
+}
 function renderIns(){
   const i = S.ins || {};
-  $('#frzmsg').innerHTML = i.frozen === true ? `<div class='enter rounded-xl bg-red-50 text-red-700 p-3 text-sm font-bold'>Do not use. Frozen insulin can lose its effect. Ask your health worker for a replacement.</div>` : i.frozen === false ? `<div class='rounded-xl bg-green-50 text-green-800 p-3 text-sm font-bold'>Good. Keep it in the fridge and avoid freezing.</div>` : '';
-  let view = `<p class='text-sm text-slate-500'>Save the date you opened your vial to see when to discard it.</p>`;
+  $('#frzmsg').innerHTML = i.frozen === true ? `<div class='enter rounded-xl bg-red-500/20 border border-red-400/40 text-red-200 p-3 text-sm font-bold'>Do not use. Frozen insulin can lose its effect. Ask your health worker for a replacement.</div>` : i.frozen === false ? `<div class='rounded-xl bg-emerald-500/20 border border-emerald-400/35 text-emerald-200 p-3 text-sm font-bold'>Good. Keep it in the fridge and avoid freezing.</div>` : '';
+  let view = `<p class='text-sm text-slate-400'>Save the date you opened your vial to see when to discard it.</p>`;
   if (i.opened) {
     const start = new Date(i.opened + 'T00:00'), end = new Date(start.getTime() + INS_DAYS * 86400000), today = new Date(); today.setHours(0, 0, 0, 0);
     const left = Math.round((end - today) / 86400000), used = Math.min(INS_DAYS, Math.max(0, Math.round((today - start) / 86400000)));
     const k = left < 0 ? 'red' : left <= 5 ? 'amber' : 'green';
-    view = `<div class='flex items-center justify-between'><p class='text-sm font-bold text-slate-800'>In-use countdown</p><span class='px-3 py-1 rounded-full text-sm font-black ${K[k].bg}'>${left < 0 ? 'Discard now' : left + ' days left'}</span></div><div class='h-3 bg-slate-100 rounded-full overflow-hidden mt-3'><div class='bar h-full rounded-full' style='width:${Math.round(used / INS_DAYS * 100)}%'></div></div><p class='text-xs text-slate-500 mt-2'>Opened ${i.opened} · discard by ${end.toLocaleDateString()}</p>`;
+    view = `<div class='flex items-center justify-between'><p class='text-sm font-bold text-white'>In-use countdown</p><span class='px-3 py-1 rounded-full text-sm font-black ${K[k].bg}'>${left < 0 ? 'Discard now' : left + ' days left'}</span></div><div class='h-3 bg-slate-800 rounded-full overflow-hidden mt-3'><div class='bar h-full rounded-full' style='width:${Math.round(used / INS_DAYS * 100)}%'></div></div><p class='text-xs text-slate-400 mt-2'>Opened ${i.opened} · discard by ${end.toLocaleDateString()}</p>`;
   }
   $('#insview').innerHTML = view;
   icons();
@@ -868,13 +1616,11 @@ function impCalc(){
   $('#o4').textContent = Math.round(vm * d * 12).toLocaleString('en-IN');
 }
 const TOUR = [
-  ['#top', 'VaxShield checks vaccine safety in seconds, with no sensors needed.'],
-  ['#tool', 'Scan a VVM, run the WHO shake test, or check ice-pack transit risk.'],
-  ['#expiry', 'Batches close to expiry are flagged, so workers use the oldest stock first.'],
-  ['#fridge', 'A fridge reading outside 2 to 8 degrees triggers an immediate warning.'],
-  ['#insulin', 'Patients get an in-use countdown and a freeze warning for insulin.'],
-  ['#impact', 'Every assumption is editable, and the estimate updates live.'],
-  ['#dash', 'Everything feeds one dashboard that supervisors can review.']
+  ['#top', 'VaxShield dark UI checks vaccine safety in seconds with high-contrast field visibility.'],
+  ['#temploc', 'Pin your GPS location, fetch live outside ambient weather, and compute cold-chain thermal load.'],
+  ['#tool', 'Use your live camera or photo upload to measure VVM luminance, run the shake timer, or check transit risk.'],
+  ['#fridge', 'Monitor fridge temperature in real time; any reading outside 2–8 °C fires audible and visual alerts.'],
+  ['#dash', 'Log batches, export CSVs, or share a WhatsApp-ready shift handover report.']
 ];
 let ti = 0, tt = null;
 function tour(){ ti = 0; $('#tourbar').style.display = 'flex'; step(); }
@@ -888,49 +1634,326 @@ function step(){
 }
 function stopTour(){ clearTimeout(tt); $('#tourbar').style.display = 'none'; }
 
-// ---------- Live clock, consent-based location/weather, theme and export ----------
-function toggleTheme(){document.body.classList.toggle('theme-night');try{localStorage.setItem('vax-theme',document.body.classList.contains('theme-night')?'night':'day')}catch(e){}}
-try{if(localStorage.getItem('vax-theme')==='night')document.body.classList.add('theme-night')}catch(e){}
-function tickLive(){const d=new Date();const t=$('#live-time'),dt=$('#live-date');if(t)t.textContent=d.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit',second:'2-digit'});if(dt)dt.textContent=d.toLocaleDateString([], {weekday:'long',year:'numeric',month:'short',day:'numeric'});}
-setInterval(tickLive,1000);tickLive();
-async function locateWeather(){
- const loc=$('#live-location'),temp=$('#live-temp'),desc=$('#live-weather');
- if(!navigator.geolocation){loc.textContent='Geolocation unavailable';return}
- loc.textContent='Requesting permission…';temp.textContent='Loading…';
- navigator.geolocation.getCurrentPosition(async pos=>{
-  const {latitude:lat,longitude:lon}=pos.coords;
-  loc.textContent=lat.toFixed(3)+', '+lon.toFixed(3);
-  try{
-   const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code&timezone=auto`);
-   if(!r.ok)throw new Error('Weather service unavailable');
-   const j=await r.json(),c=j.current;
-   temp.textContent=`${c.temperature_2m} °C`;
-   desc.textContent=`Feels like ${c.apparent_temperature} °C · humidity ${c.relative_humidity_2m}% · ${j.timezone}`;
-  }catch(e){temp.textContent='Unavailable';desc.textContent='Could not load current weather. Try again.'}
- },err=>{loc.textContent=err.code===1?'Permission denied':'Location unavailable';temp.textContent='—';desc.textContent='Allow location in your browser to load local weather.'},{enableHighAccuracy:false,timeout:10000,maximumAge:300000});
+// ---------- Supabase Auth & Auto-Sync Backend ----------
+const APP_SUPABASE_URL = 'https://qezeelbgfczxavjhhlnb.supabase.co';
+const APP_SUPABASE_KEY = 'sb_publishable_mKFS9Hz97x2XZ8hvrmaz7A_5FA4qocF';
+
+const SB = {clinic:'phc-demo-01', connected:false, realtime:false, lastSync:null, err:null, user:null};
+let sb = null, sbChan = null, flushing = false;
+
+function initSupabaseClient(){
+  if (sb || !window.supabase || !APP_SUPABASE_URL.startsWith('http')) return;
+  sb = window.supabase.createClient(APP_SUPABASE_URL, APP_SUPABASE_KEY);
 }
-function refreshLive(){tickLive();if($('#live-location').textContent.includes(','))locateWeather();else toast('Clock refreshed. Allow location for local weather.')}
-function exportLog(){
- const rows=[['Batch','Vaccine','Method','Status','Expiry','Timestamp'],...S.log.map(x=>[x.b,x.v,x.m,x.s,x.x,new Date(x.ts||Date.now()).toISOString()])];
- const csv=rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\\n');
- const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='vaxshield-batch-log.csv';a.click();URL.revokeObjectURL(url);toast('CSV export created');
+
+function loadSBConfig(){
+  try {
+    const c = JSON.parse(localStorage.getItem(SB_KEY) || '{}');
+    if (c.clinic) SB.clinic = c.clinic;
+  } catch (e) {}
 }
+function saveSBConfig(){
+  try { localStorage.setItem(SB_KEY, JSON.stringify({clinic: SB.clinic})); } catch (e) {}
+}
+
+function updateCloudUI(){
+  const cp = $('#cloudpill'), diag = $('#sb-diag'), btnTxt = $('#cloudbtntxt');
+  const loginForm = $('#sb-login-form'), activeBox = $('#sb-active-actions');
+  const q = S.queue.length;
+
+  if (btnTxt) btnTxt.textContent = SB.user ? SB.user.split('@')[0] : 'Staff Login';
+  if (loginForm) loginForm.style.display = SB.connected ? 'none' : 'block';
+  if (activeBox) activeBox.style.display = SB.connected ? 'block' : 'none';
+
+  if (cp) {
+    if (SB.connected && SB.user) {
+      cp.className = 'inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-teal-500/20 text-teal-200 border border-teal-400/40 cursor-pointer';
+      cp.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-teal-400 ${SB.realtime ? 'animate-pulse' : ''}"></span><span>${esc(SB.clinic)} · ${esc(SB.user)}${q ? ` (${q} queued)` : ''}</span>`;
+    } else {
+      cp.className = 'inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-400/35 cursor-pointer';
+      cp.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span><span>Not logged in · Tap to sign in</span>`;
+    }
+  }
+  if (diag) {
+    if (SB.connected && SB.user) {
+      diag.className = 'rounded-xl bg-emerald-500/15 border border-emerald-400/35 p-3 text-xs text-emerald-200';
+      diag.textContent = `Signed in as ${SB.user} · Clinic: ${SB.clinic} · Live sync: ${SB.realtime ? 'ON' : 'connecting…'}${q ? ` · Queued: ${q}` : ''}`;
+    } else if (SB.err) {
+      diag.className = 'rounded-xl bg-red-500/15 border border-red-400/40 p-3 text-xs text-red-200';
+      diag.textContent = SB.err;
+    } else {
+      diag.className = 'rounded-xl bg-slate-950/80 border border-white/10 p-3 text-xs text-slate-300';
+      diag.textContent = 'Sign in with your clinic email & password to sync records to Supabase.';
+    }
+  }
+}
+
+function openCloud(){
+  if ($('#sb-clinic')) $('#sb-clinic').value = SB.clinic || 'phc-demo-01';
+  updateCloudUI();
+  $('#sbmodal').style.display = 'flex';
+  icons();
+}
+function closeCloud(){ $('#sbmodal').style.display = 'none'; }
+
+function sbEnqueue(table, action, payload, match){
+  S.queue.push({id: cid(), table, action, payload, match});
+  S.queue = S.queue.slice(-200);
+  save(); updateCloudUI();
+  if (sb && SB.connected && navigator.onLine) flushQueue();
+}
+
+async function flushQueue(){
+  if (!sb || !SB.connected || !navigator.onLine || flushing || !S.queue.length) return;
+  flushing = true;
+  try {
+    while (S.queue.length) {
+      const op = S.queue[0];
+      let res;
+      if (op.action === 'upsert') {
+        res = await sb.from(op.table).upsert(op.payload, {onConflict: op.table === 'insulin_logs' ? 'clinic_id' : 'client_id'});
+      } else if (op.action === 'delete') {
+        res = await sb.from(op.table).delete().match(op.match);
+      } else if (op.action === 'clear') {
+        res = await sb.from(op.table).delete().eq('clinic_id', SB.clinic);
+      }
+      if (res && res.error) throw res.error;
+      S.queue.shift();
+      save();
+    }
+    SB.lastSync = Date.now();
+    updateCloudUI();
+  } catch (e) {
+    SB.err = e.message || 'Sync failed';
+    updateCloudUI();
+  } finally { flushing = false; }
+}
+
+async function connectSupabase(quiet = false){
+  initSupabaseClient();
+  if (!sb) { SB.err = 'Supabase URL/Key not configured in index.html'; updateCloudUI(); return; }
+  try {
+    const { data: { session } } = await sb.auth.getSession();
+    if (!session || !session.user) {
+      SB.connected = false; SB.realtime = false; SB.user = null;
+      updateCloudUI();
+      if (!quiet) openCloud();
+      return;
+    }
+    SB.user = session.user.email;
+    SB.connected = true; SB.err = null; SB.lastSync = Date.now();
+    subscribeRealtime();
+    await flushQueue();
+    await pullFromCloud(true);
+    updateCloudUI();
+    if (!quiet) { beep('ok'); toast(`Signed in as ${SB.user}`, '#15803d'); }
+  } catch (e) {
+    SB.connected = false; SB.realtime = false;
+    SB.err = e.message || 'Auth session error';
+    updateCloudUI();
+  }
+}
+
+async function sbAuth(mode){
+  initSupabaseClient();
+  if (!sb) { toast('Configure APP_SUPABASE_URL & KEY in code first', '#b91c1c'); return; }
+  if ($('#sb-clinic')) {
+    SB.clinic = $('#sb-clinic').value.trim() || 'phc-demo-01';
+    saveSBConfig();
+  }
+  try {
+    if (mode === 'out') {
+      if (sbChan) { try { sb.removeChannel(sbChan); } catch (e) {} sbChan = null; }
+      await sb.auth.signOut();
+      SB.user = null; SB.connected = false; SB.realtime = false; SB.err = null;
+      updateCloudUI();
+      toast('Signed out');
+      return;
+    }
+    const email = $('#sb-email').value.trim(), password = $('#sb-pass').value;
+    if (!email || password.length < 6) { toast('Enter valid email & password (6+ chars)', '#b91c1c'); return; }
+    const res = mode === 'up'
+      ? await sb.auth.signUp({email, password})
+      : await sb.auth.signInWithPassword({email, password});
+    if (res.error) throw res.error;
+    if (!res.data.session) {
+      toast('Account created! Check your email to confirm, or auto-confirm in Supabase Users.', '#0284c7');
+      return;
+    }
+    await connectSupabase(false);
+    closeCloud();
+  } catch (e) {
+    SB.err = e.message;
+    updateCloudUI();
+    toast('Login failed: ' + e.message, '#b91c1c');
+  }
+}
+
+async function pullFromCloud(quiet = false){
+  if (!sb || !SB.connected) { if (!quiet) toast('Sign in first', '#b45309'); return; }
+  try {
+    const [bRes, fRes, lRes, hRes, iRes] = await Promise.all([
+      sb.from('triage_batches').select('*').eq('clinic_id', SB.clinic).order('created_at', {ascending: false}).limit(100),
+      sb.from('fridge_readings').select('*').eq('clinic_id', SB.clinic).order('created_at', {ascending: false}).limit(100),
+      sb.from('location_checkpoints').select('*').eq('clinic_id', SB.clinic).order('created_at', {ascending: false}).limit(30),
+      sb.from('activity_events').select('*').eq('clinic_id', SB.clinic).order('created_at', {ascending: false}).limit(40),
+      sb.from('insulin_logs').select('*').eq('clinic_id', SB.clinic).maybeSingle()
+    ]);
+    if (bRes.error) throw bRes.error;
+    if (bRes.data && bRes.data.length) {
+      S.log = bRes.data.map(r => ({
+        cid: r.client_id || r.id, b: r.batch_id, v: r.vaccine, m: r.method, s: r.status,
+        x: r.expiry_date || '', loc: r.location_name || '', lat: r.lat, lng: r.lng,
+        t: r.logged_time || new Date(r.created_at).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'}),
+        ts: new Date(r.created_at).getTime()
+      }));
+    }
+    if (fRes.data && fRes.data.length) {
+      S.fr = fRes.data.map(r => ({
+        cid: r.client_id || r.id, n: r.unit_name, v: Number(r.temp_c),
+        loc: r.location_name || '', lat: r.lat, lng: r.lng, ts: new Date(r.created_at).getTime()
+      }));
+    }
+    if (lRes.data && lRes.data.length) {
+      S.loc.logs = lRes.data.map(r => ({
+        cid: r.client_id || r.id, name: r.location_name, lat: Number(r.lat), lng: Number(r.lng),
+        amb: Number(r.ambient_c ?? S.loc.amb), fr: Number(r.fridge_c ?? 5.1),
+        source: r.source || 'Cloud', ts: new Date(r.created_at).getTime()
+      }));
+    }
+    if (hRes.data && hRes.data.length) {
+      S.hist = hRes.data.map(r => ({
+        cid: r.client_id || r.id, icon: r.icon || 'activity', title: r.title, status: r.status,
+        ts: new Date(r.created_at).getTime()
+      }));
+    }
+    if (iRes.data) {
+      S.ins = {opened: iRes.data.opened_date || undefined, frozen: iRes.data.frozen};
+    }
+    SB.lastSync = Date.now();
+    save(); renderTempLoc(); renderFridge(); renderDash(); renderIns(); updateCloudUI();
+    if (!quiet) toast(`Synced ${S.log.length} batches & ${S.fr.length} fridge logs from Supabase`);
+  } catch (e) {
+    SB.err = e.message; updateCloudUI();
+    if (!quiet) toast('Pull failed: ' + e.message, '#b91c1c');
+  }
+}
+
+async function pushAllToCloud(quiet = false){
+  if (!sb || !SB.connected) { if (!quiet) toast('Sign in first', '#b45309'); return; }
+  try {
+    if (S.log.length) {
+      const rows = S.log.map(e => {
+        if (!e.cid) e.cid = cid();
+        return {client_id: e.cid, clinic_id: SB.clinic, batch_id: e.b, vaccine: e.v, method: e.m, status: e.s, expiry_date: e.x || null, location_name: e.loc || S.loc.name, lat: e.lat ?? S.loc.lat, lng: e.lng ?? S.loc.lng, logged_time: e.t, created_at: new Date(e.ts || Date.now()).toISOString()};
+      });
+      const { error } = await sb.from('triage_batches').upsert(rows, {onConflict: 'client_id'});
+      if (error) throw error;
+    }
+    if (S.fr.length) {
+      const rows = S.fr.slice(0, 50).map(p => {
+        if (!p.cid) p.cid = cid();
+        return {client_id: p.cid, clinic_id: SB.clinic, unit_name: p.n, temp_c: p.v, location_name: p.loc || S.loc.name, lat: p.lat ?? S.loc.lat, lng: p.lng ?? S.loc.lng, created_at: new Date(p.ts || Date.now()).toISOString()};
+      });
+      const { error } = await sb.from('fridge_readings').upsert(rows, {onConflict: 'client_id'});
+      if (error) throw error;
+    }
+    if (S.loc.logs.length) {
+      const rows = S.loc.logs.map(c => {
+        if (!c.cid) c.cid = cid();
+        return {client_id: c.cid, clinic_id: SB.clinic, location_name: c.name, lat: c.lat, lng: c.lng, ambient_c: c.amb, fridge_c: c.fr, source: c.source || 'Preset', created_at: new Date(c.ts || Date.now()).toISOString()};
+      });
+      const { error } = await sb.from('location_checkpoints').upsert(rows, {onConflict: 'client_id'});
+      if (error) throw error;
+    }
+    if (S.hist.length) {
+      const rows = S.hist.slice(0, 40).map(h => {
+        if (!h.cid) h.cid = cid();
+        return {client_id: h.cid, clinic_id: SB.clinic, icon: h.icon || 'activity', title: h.title, status: h.status, created_at: new Date(h.ts || Date.now()).toISOString()};
+      });
+      const { error } = await sb.from('activity_events').upsert(rows, {onConflict: 'client_id'});
+      if (error) throw error;
+    }
+    if (S.ins) {
+      await sb.from('insulin_logs').upsert({clinic_id: SB.clinic, opened_date: S.ins.opened || null, frozen: S.ins.frozen ?? null, updated_at: new Date().toISOString()}, {onConflict: 'clinic_id'});
+    }
+    SB.lastSync = Date.now(); save(); updateCloudUI();
+    if (!quiet) { beep('ok'); toast('All local records pushed to Supabase', '#15803d'); }
+  } catch (e) {
+    SB.err = e.message; updateCloudUI();
+    if (!quiet) toast('Push failed: ' + e.message, '#b91c1c');
+  }
+}
+
+function subscribeRealtime(){
+  if (!sb) return;
+  if (sbChan) { try { sb.removeChannel(sbChan); } catch (e) {} }
+  const filter = `clinic_id=eq.${SB.clinic}`;
+  sbChan = sb.channel('vaxshield-' + SB.clinic)
+    .on('postgres_changes', {event: '*', schema: 'public', table: 'triage_batches', filter}, payload => {
+      if (payload.eventType === 'INSERT' || payload.eventType === 'UPDATE') {
+        const r = payload.new, key = r.client_id || r.id;
+        if (S.log.some(x => x.cid === key)) return;
+        S.log.unshift({cid: key, b: r.batch_id, v: r.vaccine, m: r.method, s: r.status, x: r.expiry_date || '', loc: r.location_name || '', lat: r.lat, lng: r.lng, t: r.logged_time || new Date(r.created_at).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'}), ts: new Date(r.created_at).getTime()});
+        save(); renderDash();
+        toast(`Live sync: ${r.batch_id} (${r.status})`);
+      } else if (payload.eventType === 'DELETE' && payload.old) {
+        const key = payload.old.client_id || payload.old.id;
+        S.log = S.log.filter(x => x.cid !== key);
+        save(); renderDash();
+      }
+    })
+    .on('postgres_changes', {event: 'INSERT', schema: 'public', table: 'fridge_readings', filter}, payload => {
+      const r = payload.new, key = r.client_id || r.id;
+      if (S.fr.some(x => x.cid === key)) return;
+      const v = Number(r.temp_c), ok = v >= 2 && v <= 8;
+      S.fr.unshift({cid: key, n: r.unit_name, v, loc: r.location_name || '', lat: r.lat, lng: r.lng, ts: new Date(r.created_at).getTime()});
+      save(); renderFridge(); renderTempLoc();
+      if (!ok) { beep('alarm'); toast(`REMOTE EXCURSION: ${r.unit_name} at ${v.toFixed(1)} °C`, '#b91c1c'); pushNotif('Remote Cold-Chain Alert', `${r.unit_name} read ${v.toFixed(1)} °C`); }
+    })
+    .on('postgres_changes', {event: 'INSERT', schema: 'public', table: 'location_checkpoints', filter}, payload => {
+      const r = payload.new, key = r.client_id || r.id;
+      if (S.loc.logs.some(x => x.cid === key)) return;
+      S.loc.logs.unshift({cid: key, name: r.location_name, lat: Number(r.lat), lng: Number(r.lng), amb: Number(r.ambient_c ?? S.loc.amb), fr: Number(r.fridge_c ?? 5.1), source: r.source || 'Realtime', ts: new Date(r.created_at).getTime()});
+      save(); renderTempLoc();
+    })
+    .on('postgres_changes', {event: 'INSERT', schema: 'public', table: 'activity_events', filter}, payload => {
+      const r = payload.new, key = r.client_id || r.id;
+      if (S.hist.some(x => x.cid === key)) return;
+      S.hist.unshift({cid: key, icon: r.icon || 'activity', title: r.title, status: r.status, ts: new Date(r.created_at).getTime()});
+      S.hist = S.hist.slice(0, 40); save(); renderHist();
+    })
+    .subscribe(status => {
+      SB.realtime = status === 'SUBSCRIBED';
+      updateCloudUI();
+    });
+}
+
 // ---------- Init ----------
 $('#bv').innerHTML = VAX.map(v => `<option>${v}</option>`).join('');
 $('#bm').innerHTML = METH.map(v => `<option>${v}</option>`).join('');
 $('#bs').innerHTML = STAT.map(v => `<option>${v}</option>`).join('');
 load();
+loadSBConfig();
+renderTempLoc();
 renderTool();
 renderDash();
 renderFridge();
 renderIns();
 impCalc();
-setInterval(() => { if (S.hist.length) renderHist(); }, 60000);
+tickClock();
+updateNet();
+updateNotifBtn();
+updateCloudUI();
+if (navigator.onLine) connectSupabase(true);
+setInterval(tickClock, 1000);
+setInterval(() => { if (S.hist.length) renderHist(); if (S.fr.length) renderFridge(); if (S.loc.logs.length) renderTempLoc(); }, 60000);
+window.addEventListener('online', () => { updateNet(); connectSupabase(true); });
+window.addEventListener('offline', () => { updateNet(); SB.connected = false; SB.realtime = false; updateCloudUI(); });
 $$('[data-to]').forEach(el => count(el, +el.dataset.to));
-const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), {threshold: .1});
+const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), {threshold: .08});
 $$('.rv').forEach(el => io.observe(el));
 setupLang();
 new MutationObserver(() => { if (!qd) qd = requestAnimationFrame(() => { qd = 0; xl(); }); }).observe(document.body, {childList: true, subtree: true});
 </script>
-</body>
-</html>
+</body></html>
